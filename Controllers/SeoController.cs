@@ -25,8 +25,9 @@ public class SeoController(IConfiguration config) : Controller
     {
         var text = new StringBuilder();
         text.AppendLine("User-agent: *");
-        // A preview copy must stay out of search results; the live site is open to all crawlers
-        text.AppendLine(config.GetValue<bool>("StaticPreview") ? "Disallow: /" : "Allow: /");
+        // A preview or test copy must stay out of search results; the live site is open to all crawlers
+        var hidden = config.GetValue<bool>("StaticPreview") || config.GetValue<bool>("Seo:NoIndex");
+        text.AppendLine(hidden ? "Disallow: /" : "Allow: /");
         text.AppendLine();
         text.Append("Sitemap: ").AppendLine(SiteUrls.Absolute(Request, config, "/sitemap.xml"));
         return Content(text.ToString(), "text/plain", Encoding.UTF8);

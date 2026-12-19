@@ -17,6 +17,9 @@
     //   PreloadImage   banner photo to fetch early (it is the largest element on screen); default HeaderImage
     //   NoIndex        true keeps the page out of search results (error pages)
     var staticPreview = Configuration.GetValue<bool>("StaticPreview");
+    // Copies that stay out of search results: the GitHub Pages preview (StaticPreview) and a test host such as
+    // the free MonsterASP site (Seo:NoIndex = true, where the contact form still works)
+    var hideFromSearch = staticPreview || Configuration.GetValue<bool>("Seo:NoIndex");
     var baseUrl = SiteUrls.Base(Context.Request, Configuration);
     var documentTitle = ViewData["SeoTitle"]?.ToString() ?? T["Shared.Seo.TitleFormat", ViewData["Title"]?.ToString() ?? "", CompanyData.Name].Value;
     var description = ViewData["Description"]?.ToString() ?? CompanyData.DefaultDescription;
@@ -24,13 +27,13 @@
     // The same page in each language: the address without language prefix, then each language adds its own
     var neutralPath = ViewData["CanonicalPath"] as string ?? SiteLanguages.Split(SiteUrls.CurrentPath(Context.Request)).Path;
     string AddressIn(SiteLanguage l) => SiteUrls.Absolute(baseUrl, SiteLanguages.Localize(neutralPath, l));
-    // The preview copy and error pages stay out of search results, so they declare no canonical address
-    var canonical = staticPreview || isErrorPage ? null : AddressIn(language);
+    // Preview/test copies and error pages stay out of search results, so they declare no canonical address
+    var canonical = hideFromSearch || isErrorPage ? null : AddressIn(language);
     var shareImage = SiteUrls.Absolute(baseUrl, ViewData["OgImage"] as string ?? ViewData["HeaderImage"] as string ?? "/images/site/hero.jpg");
     var preloadImage = ViewData["PreloadImage"] as string ?? ViewData["HeaderImage"] as string;
     var siteVerification = Configuration["Seo:GoogleSiteVerification"];
-    // Google Analytics 4 loads only when a measurement ID (G-XXXXXXX) is configured, never on the preview copy
-    var ga4Id = staticPreview ? null : Configuration["Analytics:Ga4MeasurementId"];
+    // Google Analytics 4 loads only when a measurement ID (G-XXXXXXX) is configured, never on a preview or test copy
+    var ga4Id = hideFromSearch ? null : Configuration["Analytics:Ga4MeasurementId"];
     if (ga4Id is not null && !System.Text.RegularExpressions.Regex.IsMatch(ga4Id, "^G-[A-Z0-9]{4,20}$"))
         ga4Id = null;
 }
@@ -42,9 +45,9 @@
     <meta name="theme-color" content="#062E6C" />
     <title>@documentTitle</title>
     <meta name="description" content="@description" />
-    @if (staticPreview)
+    @if (hideFromSearch)
     {
-        @* Static preview copy on GitHub Pages: keep it out of search results until the real site launches *@
+        @* Preview copy on GitHub Pages or a test host: keep it out of search results until the real site launches *@
         <meta name="robots" content="noindex, nofollow" />
     }
     else if (isErrorPage)

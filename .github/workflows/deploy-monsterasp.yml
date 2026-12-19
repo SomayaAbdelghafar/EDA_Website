@@ -1,0 +1,76 @@
+# Deploys the full site (contact form included) to the MonsterASP.NET test host on every push to master.
+# Test address: http://eda.tryasp.net (free plan; MonsterASP support turns on HTTPS on request).
+# The test copy stays out of Google (Seo:NoIndex) until the real domain launches.
+#
+# One-time setup:
+#   MonsterASP Control Panel -> Websites -> the site -> Deploy -> "Visual Studio access": WebDeploy = Enabled
+#   GitHub repo Settings -> Secrets and variables -> Actions -> Secrets:
+#     WEBSITE_NAME          the "Site" value (siteXXXXXX)
+#     SERVER_COMPUTER_NAME  https://siteXXXXXX.siteasp.net:8172
+#     SERVER_USERNAME       the "Login" value
+#     SERVER_PASSWORD       the WebDeploy "Password" value
+#     EMAIL_PASSWORD        the Gmail app password the contact form sends with (Email:Password)
+name: Deploy to MonsterASP (test)
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monsterasp
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Web Deploy (msdeploy.exe) runs only on Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish site
+        # Framework-dependent and platform-neutral: runs in-process on MonsterASP's 32-bit or 64-bit app pool
+        run: dotnet publish EDA_Website.csproj -c Release -o publish
+
+      - name: Add the test host's settings
+        shell: pwsh
+        env:
+          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+        run: |
+          # Read on the server on top of appsettings.json (the server runs as "Production"). The file is made only
+          # in this build, so the Gmail app password never enters the repository. Seo:SiteUrl stays empty on
+          # purpose: links follow the address a visitor used (http now, https once MonsterASP turns it on).
+          if (-not $env:EMAIL_PASSWORD) { Write-Warning "EMAIL_PASSWORD secret is not set: the contact form will not send e-mails." }
+          @{
+            Seo   = @{ NoIndex = $true }
+            Email = @{ Password = "$env:EMAIL_PASSWORD" }
+          } | ConvertTo-Json -Depth 5 | Set-Content -Path publish/appsettings.Production.json -Encoding utf8
+
+      - name: Check Web Deploy is installed
+        shell: pwsh
+        run: |
+          # The deploy action expects msdeploy.exe at this path
+          $msdeploy = 'C:\Program Files (x86)\IIS\Microsoft Web Deploy V3\msdeploy.exe'
+          if (-not (Test-Path $msdeploy)) {
+            Write-Host "Web Deploy not found, installing it"
+            choco install webdeploy -y --no-progress
+          }
+          if (-not (Test-Path $msdeploy)) { throw "msdeploy.exe is still missing at $msdeploy" }
+
+      - name: Deploy with Web Deploy
+        # Stops the site, copies the new files, starts it again. Files only on the server are kept
+        # (target-delete off), so App_Data/contact-messages.jsonl survives every deploy.
+        uses: rasmusbuchholdt/simply-web-deploy@2.2.0
+        with:
+          website-name: ${{ secrets.WEBSITE_NAME }}
+          server-computer-name: ${{ secrets.SERVER_COMPUTER_NAME }}
+          server-username: ${{ secrets.SERVER_USERNAME }}
+          server-password: ${{ secrets.SERVER_PASSWORD }}
+          source-path: '\publish\'

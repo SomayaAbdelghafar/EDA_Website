@@ -1,7 +1,9 @@
 ﻿@{
     ViewData["Title"] = T["Shared.Nav.Privacy"].Value;
     ViewData["Description"] = T["Privacy.Description"].Value;
-    var analyticsOn = !string.IsNullOrWhiteSpace(Configuration["Analytics:Ga4MeasurementId"]) && !Configuration.GetValue<bool>("StaticPreview");
+    // Same rule as _Layout: no analytics on the GitHub Pages preview or a test host
+    var analyticsOn = !string.IsNullOrWhiteSpace(Configuration["Analytics:Ga4MeasurementId"])
+        && !Configuration.GetValue<bool>("StaticPreview") && !Configuration.GetValue<bool>("Seo:NoIndex");
 }
 <partial name="_PageHeader" />
 
