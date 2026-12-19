@@ -2,6 +2,45 @@
   // Home page (Views/Home/Index.cshtml)
   "Title": "Home",
   "SeoTitle": "AC Company in Jeddah: Central AC Installation & Maintenance | EDA",
+  // Brand banner at the very top of the page (logo, slogan, four solution cards, chat strip)
+  "BrandHero": {
+    "Name": "EDA Air Conditioning & Refrigeration",
+    "Slogan": "Lasting comfort.",
+    "SloganAccent": "Engineering you can trust.",
+    "Lead": "Complete air conditioning, ventilation and maintenance solutions.",
+    "Lead2": "From load calculations to installation and commissioning.",
+    "Inspection": "Request a Site Visit",
+    "Services": "Our Services",
+    "TechnicianAlt": "EDA technician checking the pressures of a split AC unit",
+    "Solutions": {
+      "Title": "Solutions That Fit Your Project",
+      "Systems": {
+        "Title": "Air Conditioning Systems",
+        "Text": "Design, supply and installation of AC systems suited to every type of project.",
+        "Alt": "Villa living room with concealed ceiling air conditioning"
+      },
+      "Maintenance": {
+        "Title": "Maintenance & Repair",
+        "Text": "Routine maintenance and professional repairs for reliable, lasting performance.",
+        "Alt": "Technician testing an outdoor AC unit with a meter"
+      },
+      "Ducts": {
+        "Title": "Ducts & Ventilation",
+        "Text": "Fabrication and installation of duct networks and effective ventilation solutions.",
+        "Alt": "Galvanized steel air ducts in the workshop"
+      },
+      "Studies": {
+        "Title": "Engineering Studies",
+        "Text": "Precise engineering design and calculations for AC and ventilation systems.",
+        "Alt": "HVAC engineering drawing"
+      }
+    },
+    "Cta": {
+      "Title": "Ready to start your project?",
+      "Text": "Our team is ready to discuss your needs and recommend the right solution.",
+      "Button": "Talk to Us"
+    }
+  },
   "Hero": {
     "Eyebrow": "EDA Air Conditioning & Refrigeration",
     "Title": "Air Conditioning Company in Jeddah",

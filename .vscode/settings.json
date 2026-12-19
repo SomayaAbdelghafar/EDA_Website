@@ -1,0 +1,6 @@
+{
+  // The translation files carry // notes for translators; Localization/TranslationStore.cs skips them when loading.
+  "files.associations": {
+    "**/Resources/Translations/**/*.json": "jsonc"
+  }
+}

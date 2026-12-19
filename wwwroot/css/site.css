@@ -427,6 +427,374 @@ h1, h2, h3, h4 {
 .eda-prose h2 { font-size: 1.35rem; margin-top: 2rem; }
 
 /* ==========================================================
+   Brand banner (home page, very top) — eda-bh = "brand hero"
+   Blue side (inline start): logo, slogan, two buttons. Photo side (inline end): the ducts photo
+   with a slanted edge and green lines, and the technician photo in a slanted green frame across
+   the seam. Below: four solution cards and a chat strip.
+   Phones and tablets stack the blue side above the photo; the split layout starts at 992px.
+   Shapes are drawn right-to-left; "Left-to-right languages" at the end mirrors them.
+   ========================================================== */
+.eda-bh,
+.eda-bh-solutions {
+  --bh-glow: #22c55e; /* bright green of the design, for lines, frame and accents on dark blue (decorative only) */
+}
+
+.eda-bh {
+  --bh-split: 46%;   /* width of the blue side; the photo takes the rest */
+  --bh-slant: 70px;  /* how far the photo edge leans from top to bottom */
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(var(--eda-gradient-to-end), #0a3878 0%, var(--eda-blue) 50%, var(--eda-blue-dark) 100%);
+}
+
+.eda-bh-stage { position: relative; display: flex; flex-direction: column; }
+
+.eda-bh-copy {
+  position: relative;
+  z-index: 3;
+  padding: 2.75rem 1rem 2.25rem;
+  text-align: center;
+}
+
+.eda-bh-copy-inner { max-width: 540px; margin-inline: auto; }
+
+.eda-bh-logo {
+  display: inline-block;
+  width: clamp(210px, 22vw, 330px);
+  padding: .6rem clamp(1.5rem, 3vw, 2.75rem);
+  background: #fff;
+  border-radius: 1.25rem;
+  box-shadow: 0 1rem 2rem rgba(0, 0, 0, .25);
+}
+
+.eda-bh-logo img { display: block; width: 100%; height: auto; }
+
+.eda-bh-name,
+.eda-bh-slogan {
+  font-size: clamp(1.45rem, 2.3vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1.45;
+  color: #fff;
+}
+
+/* Brand name between two short green lines */
+.eda-bh-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1.25rem 0 .2rem;
+}
+
+.eda-bh-name::before,
+.eda-bh-name::after {
+  content: "";
+  flex: 1 1 0; /* the lines take only the room the name leaves, so they shorten before the name wraps */
+  min-width: 16px;
+  max-width: clamp(28px, 4vw, 56px);
+  height: 3px;
+  border-radius: 3px;
+  background: var(--bh-glow);
+}
+
+.eda-bh-name,
+.eda-bh-slogan,
+.eda-bh-lead span { text-wrap: balance; } /* even lines when a text has to wrap */
+
+.eda-bh-slogan { margin: 0 0 .75rem; }
+.eda-bh-slogan span { display: inline-block; color: var(--bh-glow); } /* the green half wraps as one piece */
+
+.eda-bh-lead { margin: 0 0 1.6rem; color: rgba(255, 255, 255, .88); font-size: 1.08rem; line-height: 1.8; }
+.eda-bh-lead span { display: block; } /* one sentence per line */
+
+.eda-bh-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .85rem 1rem; }
+
+.eda-bh-actions .btn {
+  min-width: 11.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: 1.6rem;
+  border-radius: 2rem;
+  font-weight: 700;
+}
+
+.eda-bh-actions .btn-outline-light { border-width: 2px; }
+.eda-bh-actions .btn i { font-size: .9em; }
+
+@media (max-width: 575.98px) {
+  .eda-bh-actions .btn { flex: 1 1 100%; }
+}
+
+/* Ducts photo: below the text on small screens, with a slanted top edge */
+.eda-bh-media {
+  position: relative;
+  height: clamp(230px, 58vw, 380px);
+  clip-path: polygon(0 2.25rem, 100% 0, 100% 100%, 0 100%);
+}
+
+.eda-bh-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.eda-bh-lines { display: none; }
+
+/* Technician photo in a slanted green frame: the green box shows 3px around the photo, which has the same shape */
+.eda-bh-inset {
+  --inset-slant: 10%;
+  --inset-shape: polygon(var(--inset-slant) 0, 100% 0, calc(100% - var(--inset-slant)) 100%, 0 100%);
+  position: absolute;
+  z-index: 2;
+  bottom: 1rem;
+  inset-inline-start: 1rem;
+  width: min(52%, 300px);
+  aspect-ratio: 1.68;
+  margin: 0;
+  padding: 3px;
+  background: var(--bh-glow);
+  clip-path: var(--inset-shape);
+}
+
+.eda-bh-inset img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  clip-path: var(--inset-shape);
+}
+
+@media (min-width: 992px) {
+  .eda-bh-stage { flex-direction: row; align-items: center; min-height: 470px; }
+
+  .eda-bh-copy {
+    width: var(--bh-split);
+    padding: 2.25rem 1.5rem 2.5rem;
+    padding-inline-start: max(1.5rem, 4vw);
+  }
+
+  /* The photo fills the inline-end side; its inline-start edge leans by --bh-slant */
+  .eda-bh-media {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    inset-inline-end: 0;
+    width: calc(100% - var(--bh-split));
+    height: auto;
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--bh-slant)) 100%, 0 100%);
+  }
+
+  /* Green lines: one along the photo edge, a shorter one 18px out on the blue side.
+     The box is 40px wider than the photo so the second line has room. */
+  .eda-bh-lines {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    inset-inline-end: 0;
+    width: calc(100% - var(--bh-split) + 40px);
+    pointer-events: none;
+  }
+
+  .eda-bh-lines::before,
+  .eda-bh-lines::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--bh-glow);
+  }
+
+  .eda-bh-lines::before {
+    clip-path: polygon(calc(100% - 44px) 0, calc(100% - 40px) 0,
+                       calc(100% - 40px - var(--bh-slant)) 100%, calc(100% - 44px - var(--bh-slant)) 100%);
+  }
+
+  .eda-bh-lines::after {
+    opacity: .75;
+    clip-path: polygon(calc(100% - 25px) 0, calc(100% - 22px) 0,
+                       calc(100% - 22px - var(--bh-slant) * .4) 40%, calc(100% - 25px - var(--bh-slant) * .4) 40%);
+  }
+
+  /* Straddles the photo edge, reaching about 40px into the blue side */
+  .eda-bh-inset {
+    bottom: 1rem;
+    inset-inline-start: calc(var(--bh-split) - 14px);
+    width: clamp(250px, 27vw, 440px);
+  }
+}
+
+@media (min-width: 1200px) {
+  .eda-bh { --bh-split: 44%; }
+}
+
+@media (min-width: 1400px) {
+  .eda-bh { --bh-split: 42%; }
+  .eda-bh-stage { min-height: 500px; }
+  .eda-bh-actions .btn { min-width: 12.5rem; }
+}
+
+/* ---------- Solution cards ---------- */
+.eda-bh-solutions { padding: 3rem 0 3.5rem; background: #fff; }
+
+/* Section title between two green lines */
+.eda-bh-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  margin: 0 0 2rem;
+  text-align: center;
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  font-weight: 800;
+}
+
+.eda-bh-title::before,
+.eda-bh-title::after {
+  content: "";
+  flex: 1 1 0; /* as in .eda-bh-name: the lines shorten before the title wraps */
+  min-width: 16px;
+  max-width: 80px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--eda-green);
+}
+
+@media (max-width: 575.98px) {
+  .eda-bh-title { gap: .75rem; font-size: 1.45rem; }
+}
+
+.eda-bh-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #e3e9f1;
+  border-radius: 1rem;
+  box-shadow: 0 .6rem 1.5rem rgba(var(--eda-blue-rgb), .08);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background-color .25s ease;
+}
+
+.eda-bh-card-img { overflow: hidden; }
+
+.eda-bh-card-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  transition: transform .5s ease;
+}
+
+.eda-bh-card-body { flex: 1; display: flex; flex-direction: column; padding: 1rem 1.25rem; }
+.eda-bh-card-head { display: flex; align-items: center; gap: .65rem; margin-bottom: .45rem; }
+
+.eda-bh-card-icon {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--eda-green);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.eda-bh-card-icon svg { width: 2.1rem; height: 2.1rem; }
+
+.eda-bh-card h3 { margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--eda-blue); }
+.eda-bh-card-text { margin: 0 0 .75rem; color: #4f5b6d; font-size: .95rem; line-height: 1.75; }
+
+.eda-bh-card-arrow {
+  margin-top: auto;
+  align-self: flex-end;
+  color: var(--eda-green);
+  font-size: 1.35rem;
+  line-height: 1;
+  transition: transform .25s ease;
+}
+
+/* Hover / keyboard focus: the green-framed card of the design */
+.eda-bh-card:hover,
+.eda-bh-card:focus-visible {
+  color: inherit;
+  background: #eef8f2;
+  border-color: var(--eda-green);
+  box-shadow: 0 0 0 1px var(--eda-green), 0 1rem 2rem rgba(var(--eda-green-rgb), .15);
+  transform: translateY(-4px);
+}
+
+.eda-bh-card:hover .eda-bh-card-img img { transform: scale(1.05); }
+
+.eda-bh-card:hover .eda-bh-card-arrow,
+.eda-bh-card:focus-visible .eda-bh-card-arrow { transform: translateX(-4px); }
+
+/* ---------- Chat strip ---------- */
+.eda-bh-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 2.5rem;
+  padding: 1.25rem 2.25rem;
+  color: #fff;
+  border-radius: 1.5rem;
+  background: linear-gradient(var(--eda-gradient-to-end), var(--eda-blue-dark), var(--eda-blue) 55%, #0b3d82);
+  box-shadow: 0 1rem 2rem rgba(var(--eda-blue-rgb), .18);
+}
+
+/* Green swoosh in the inline-end corner: the top edge of an ellipse mostly hidden below the strip */
+.eda-bh-cta::before,
+.eda-bh-cta::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 300px;
+  height: 220px;
+  border-radius: 50%;
+}
+
+.eda-bh-cta::after { inset-inline-end: -70px; bottom: -150px; border-top: 16px solid var(--bh-glow); }
+.eda-bh-cta::before { inset-inline-end: -25px; bottom: -172px; border-top: 3px solid rgba(34, 197, 94, .55); }
+
+.eda-bh-cta-title {
+  margin: 0;
+  padding-inline-end: 1.5rem;
+  border-inline-end: 3px solid var(--bh-glow);
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  font-weight: 800;
+  line-height: 1.5;
+  color: #fff;
+}
+
+.eda-bh-cta-text { flex: 1 1 16rem; margin: 0; color: rgba(255, 255, 255, .86); }
+
+.eda-bh-cta .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  padding-inline: 2rem;
+  border-radius: 2rem;
+  font-weight: 700;
+}
+
+@media (min-width: 992px) {
+  .eda-bh-cta { padding-inline-end: 9rem; } /* keeps the button clear of the swoosh */
+}
+
+@media (max-width: 767.98px) {
+  .eda-bh-cta { justify-content: center; padding: 1.5rem 1.25rem 2rem; text-align: center; }
+  .eda-bh-cta-title { width: 100%; padding: 0; border: 0; }
+  .eda-bh-cta-text { flex-basis: 100%; }
+}
+
+/* ==========================================================
    Hero
    ========================================================== */
 .eda-hero {
@@ -1557,6 +1925,7 @@ h1, h2, h3, h4 {
   html { scroll-behavior: auto; }
   .js .eda-reveal { opacity: 1; transform: none; transition: none; }
   .eda-project-card, .eda-service-card, .eda-project-img img, .eda-gallery img { transition: none; }
+  .eda-bh-card, .eda-bh-card-img img, .eda-bh-card-arrow { transition: none; }
 }
 
 /* ==========================================================
@@ -1576,6 +1945,26 @@ h1, h2, h3, h4 {
    add .eda-flip-ltr to such an icon and it turns around on LTR pages */
 [dir="ltr"] .eda-flip-ltr::before { transform: scaleX(-1); }
 [dir="ltr"] .eda-tl-link:hover i { transform: translateX(4px); }
+[dir="ltr"] .eda-bh-card:hover .eda-bh-card-arrow,
+[dir="ltr"] .eda-bh-card:focus-visible .eda-bh-card-arrow { transform: translateX(4px); }
+
+/* Brand banner: the English name and slogan are longer, so a size smaller.
+   The photo edge, its green lines and the technician frame lean the other way. */
+[dir="ltr"] .eda-bh-name,
+[dir="ltr"] .eda-bh-slogan { font-size: clamp(1.3rem, 1.75vw, 1.8rem); }
+
+@media (max-width: 575.98px) {
+  /* the English name takes two lines on phones, where side lines would sit at the screen edges */
+  [dir="ltr"] .eda-bh-name::before,
+  [dir="ltr"] .eda-bh-name::after { display: none; }
+}
+[dir="ltr"] .eda-bh-media { clip-path: polygon(0 0, 100% 2.25rem, 100% 100%, 0 100%); }
+[dir="ltr"] .eda-bh-inset { --inset-shape: polygon(0 0, calc(100% - var(--inset-slant)) 0, 100% 100%, var(--inset-slant) 100%); }
+
+@media (min-width: 992px) {
+  [dir="ltr"] .eda-bh-media { clip-path: polygon(0 0, 100% 0, 100% 100%, var(--bh-slant) 100%); }
+  [dir="ltr"] .eda-bh-lines { transform: scaleX(-1); }
+}
 
 /* Breadcrumb separator points forward: "›" in LTR ("‹" is drawn for the Arabic pages) */
 [dir="ltr"] .eda-page-header .breadcrumb { --bs-breadcrumb-divider: "›"; }

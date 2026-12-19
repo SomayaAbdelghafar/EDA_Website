@@ -92,7 +92,7 @@ public static class CompanyData
         {
             RelatedProjects = ["in2-fitness-gym", "al-barza-mosque", "king-fahd-mosque-madinah"]
         },
-        new("split-window", "bi-snow", "/images/site/about-unit.jpg")
+        new("split-window", "bi-snow", "/images/site/split.webp")
         {
             RelatedProjects = ["bin-mahfouz-villa", "mohammed-abdu-palaces", "hada-al-sham-rest-house"]
         },
@@ -101,7 +101,7 @@ public static class CompanyData
             RelatedProjects = ["al-hijrain-village", "seychelles-2-resort", "snb-red-sea-mall"]
         },
         // the duct photo from the profile (its old project path now holds a different photo)
-        new("ducts-grilles", "bi-bounding-box", "/images/site/ducts.jpg")
+        new("ducts-grilles", "bi-bounding-box", "/images/site/airductsystem.webp")
         {
             RelatedProjects = ["al-hijrain-village", "in2-fitness-gym", "snb-red-sea-mall"]
         },

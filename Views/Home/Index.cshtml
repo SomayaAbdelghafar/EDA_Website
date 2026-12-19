@@ -2,13 +2,119 @@
     ViewData["Title"] = T["Home.Title"].Value;
     ViewData["SeoTitle"] = T["Home.SeoTitle"].Value;
     ViewData["Description"] = CompanyData.DefaultDescription;
-    ViewData["PreloadImage"] = "/images/site/hero.webp"; // hero background (site.css) = largest element on screen
+    ViewData["PreloadImage"] = "/images/Hero/hero6.webp"; // brand banner photo = largest element on screen
     var featured = CompanyData.Projects.Where(p => p.Featured).Take(6).ToList();
     var traneProjects = CompanyData.Projects.Where(p => p.Category == ProjectCategory.TraneMaintenance).ToList();
     var traneCities = traneProjects.Select(p => p.City).Distinct().Count();
+
+    // The earlier hero banner (eda-hero) and the stats bar under it are hidden, not deleted: true shows them again.
+    // The page's one H1 follows: in the earlier hero when it shows, else the brand name in the banner below.
+    var showClassicHero = false;
+
+    // Brand banner cards: text in Home.json → BrandHero.Solutions.{Key}; photos in wwwroot/images/Hero (WebP copies of the original JPEGs)
+    // Icon: a Bootstrap icon name, or "duct" / "engineer" for the two drawn below (Bootstrap has no duct or hard-hat icon)
+    var solutions = new[]
+    {
+        (Key: "Systems",     Image: "hero7.webp", Icon: "bi-snow",  Href: Url.Action("Services", "Home")),
+        (Key: "Maintenance", Image: "hero3.webp", Icon: "bi-tools", Href: Url.Action("ServiceDetails", "Home", new { slug = "maintenance-contracts" })),
+        (Key: "Ducts",       Image: "hero1.webp", Icon: "duct",     Href: Url.Action("ServiceDetails", "Home", new { slug = "ducts-grilles" })),
+        // the site survey and design steps of "How we deliver your project" on the services page
+        (Key: "Studies",     Image: "hero2.webp", Icon: "engineer", Href: Url.Action("Services", "Home", null, null, null, "process"))
+    };
+    var lineIcons = new Dictionary<string, string>
+    {
+        ["duct"] = "<svg viewBox='0 0 32 32' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 18h11a4 4 0 0 0 4-4V3M3 28h11A14 14 0 0 0 28 14V3M3 16.5v13M16.5 3h13M6 18v10M18 6h10M14 18v10M18 14h10'/></svg>",
+        ["engineer"] = "<svg viewBox='0 0 32 32' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M9.5 13a6.5 6.5 0 0 1 13 0M7.5 13h17M14 6.9V10M18 6.9V10M11 14.5a5 5 0 0 0 10 0M5.5 29v-1.5a6 6 0 0 1 6-6h9a6 6 0 0 1 6 6V29M13.5 21.5l2.5 3.5 2.5-3.5'/></svg>"
+    };
 }
 
-<!-- ===== Hero ===== -->
+@*
+    ===== Brand banner (eda-bh = "brand hero") =====
+    Logo, slogan and two buttons on the blue side; the ducts photo with a slanted edge and the technician
+    photo in a slanted green frame on the other side; then four solution cards and a chat strip.
+    The brand name is the page's H1 while the earlier hero is hidden; when that hero shows, its H1 (with the
+    main search phrase) is used and the brand name becomes a plain paragraph.
+*@
+<section class="eda-bh">
+    <div class="eda-bh-stage">
+        <div class="eda-bh-copy">
+            <div class="eda-bh-copy-inner">
+                <div class="eda-bh-logo">
+                    <img src="~/images/logo.png" alt="@CompanyData.Name" width="936" height="620" asp-append-version="true" />
+                </div>
+                @if (showClassicHero)
+                {
+                    <p class="eda-bh-name">@T["Home.BrandHero.Name"]</p>
+                }
+                else
+                {
+                    <h1 class="eda-bh-name">@T["Home.BrandHero.Name"]</h1>
+                }
+                <p class="eda-bh-slogan">@T["Home.BrandHero.Slogan"] <span>@T["Home.BrandHero.SloganAccent"]</span></p>
+                <p class="eda-bh-lead"><span>@T["Home.BrandHero.Lead"]</span> <span>@T["Home.BrandHero.Lead2"]</span></p>
+                <div class="eda-bh-actions">
+                    <a class="btn btn-success btn-lg" asp-controller="Home" asp-action="Contact">@T["Home.BrandHero.Inspection"] <i class="bi bi-chevron-left eda-flip-ltr" aria-hidden="true"></i></a>
+                    <a class="btn btn-outline-light btn-lg" asp-controller="Home" asp-action="Services">@T["Home.BrandHero.Services"] <i class="bi bi-chevron-left eda-flip-ltr" aria-hidden="true"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="eda-bh-media">
+            <img src="~/images/Hero/hero6.webp" alt="" width="1280" height="853" fetchpriority="high" />
+        </div>
+        <span class="eda-bh-lines" aria-hidden="true"></span>
+        <figure class="eda-bh-inset">
+            <img src="~/images/Hero/hero4.webp" alt="@T["Home.BrandHero.TechnicianAlt"]" width="900" height="600" />
+        </figure>
+    </div>
+</section>
+
+<section class="eda-bh-solutions" aria-labelledby="bh-solutions-title">
+    <div class="container">
+        <h2 class="eda-bh-title" id="bh-solutions-title">@T["Home.BrandHero.Solutions.Title"]</h2>
+        <div class="row g-3 g-xl-4">
+            @foreach (var s in solutions)
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <a class="eda-bh-card" href="@s.Href">
+                        <div class="eda-bh-card-img">
+                            <img src="@Url.Content($"~/images/Hero/{s.Image}")" alt="@T[$"Home.BrandHero.Solutions.{s.Key}.Alt"]" width="800" height="533" loading="lazy" />
+                        </div>
+                        <div class="eda-bh-card-body">
+                            <div class="eda-bh-card-head">
+                                <span class="eda-bh-card-icon" aria-hidden="true">
+                                    @if (lineIcons.TryGetValue(s.Icon, out var svg))
+                                    {
+                                        @Html.Raw(svg)
+                                    }
+                                    else
+                                    {
+                                        <i class="bi @s.Icon"></i>
+                                    }
+                                </span>
+                                <h3>@T[$"Home.BrandHero.Solutions.{s.Key}.Title"]</h3>
+                            </div>
+                            <p class="eda-bh-card-text">@T[$"Home.BrandHero.Solutions.{s.Key}.Text"]</p>
+                            <i class="bi bi-arrow-left eda-flip-ltr eda-bh-card-arrow" aria-hidden="true"></i>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+
+        <div class="eda-bh-cta">
+            <p class="eda-bh-cta-title">@T["Home.BrandHero.Cta.Title"]</p>
+            <p class="eda-bh-cta-text">@T["Home.BrandHero.Cta.Text"]</p>
+            <a class="btn btn-success btn-lg" href="@CompanyData.WhatsAppUrl(T["Shared.WhatsApp.DefaultMessage"])" target="_blank" rel="noopener">
+                <i class="bi bi-whatsapp" aria-hidden="true"></i> @T["Home.BrandHero.Cta.Button"]
+            </a>
+        </div>
+    </div>
+</section>
+
+@* ===== Hero + Stats: hidden (showClassicHero = false at the top), kept here to switch back on ===== *@
+@if (showClassicHero)
+{
 <section class="eda-hero">
     <div class="container">
         <div class="row">
@@ -26,7 +132,7 @@
     </div>
 </section>
 
-<!-- ===== Stats ===== -->
+@* ----- Stats ----- *@
 <section class="eda-stats-wrap">
     <div class="container">
         <div class="eda-stats">
@@ -37,6 +143,7 @@
         </div>
     </div>
 </section>
+}
 
 <!-- ===== TRANE license ===== -->
 <section class="eda-tl" id="trane-license" aria-labelledby="tl-title">
@@ -111,7 +218,7 @@
             <div class="col-lg-6">
                 <div class="eda-about-media">
                     <img src="~/images/site/rooftop.jpg" alt="@T["Home.About.UnitAlt"]" class="eda-about-main" loading="lazy" />
-                    @* <img src="~/images/site/about-unit.jpg" alt="@T["Home.About.UnitAlt"]" class="eda-about-main" loading="lazy" /> *@
+                    @* <img src="~/images/site/split.webp" alt="@T["Home.About.UnitAlt"]" class="eda-about-main" loading="lazy" /> *@
                     <img src="~/images/site/about-3.jpg" alt="@T["Home.About.VanAlt"]" class="eda-about-small" loading="lazy" />
                     @* <img src="~/images/site/van.jpg" alt="@T["Home.About.VanAlt"]" class="eda-about-small" loading="lazy" /> *@
                 </div>
@@ -165,7 +272,7 @@
                 <span class="eda-eyebrow">@T["Home.Why.Eyebrow"]</span>
                 <h2 class="eda-title">@T["Home.Why.Title"]</h2>
                 <p>@T["Home.Why.Text"]</p>
-                <img src="~/images/site/team.jpg" alt="@T["Home.Why.TeamAlt"]" class="img-fluid rounded-4 shadow-sm mt-2 eda-why-img" loading="lazy" />
+                <img src="~/images/Hero/hero4.webp" alt="@T["Home.Why.TeamAlt"]" class="img-fluid rounded-4 shadow-sm mt-2 eda-why-img" loading="lazy" />
             </div>
             <div class="col-lg-7">
                 <div class="row g-3">
