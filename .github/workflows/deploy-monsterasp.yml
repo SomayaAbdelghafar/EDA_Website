@@ -84,6 +84,7 @@ jobs:
           $server   = $env:SERVER_COMPUTER_NAME.Trim().TrimEnd('/')
           $user     = $env:SERVER_USERNAME.Trim()
           $password = $env:SERVER_PASSWORD.Trim()
+          Write-Host "::add-mask::$password"
           if ($password -match "[,`"']") {
             throw "SERVER_PASSWORD contains a comma or a quote, which Web Deploy cannot accept. Set a WebDeploy password of letters and digits in MonsterASP and update the secret."
           }
@@ -100,6 +101,8 @@ jobs:
             }
           } catch { Write-Host "Login check skipped: $($_.Exception.Message)" }
 
+          # Same command as MonsterASP's own command-line guide (includeAcls=False and the three -disableLink options:
+          # a site account may copy files but not change folder permissions or IIS settings), plus two rules:
           # AppOffline: app_offline.htm is put up while copying, so the running site releases its files, then removed.
           # DoNotDeleteRule: files that exist only on the server are kept, so App_Data/contact-messages.jsonl survives.
           $msdeploy = 'C:\Program Files (x86)\IIS\Microsoft Web Deploy V3\msdeploy.exe'
@@ -107,7 +110,10 @@ jobs:
             '-verb:sync',
             '-allowUntrusted',
             "-source:contentPath=$((Resolve-Path publish).Path)",
-            "-dest:contentPath=$site,computerName=$endpoint,userName=$user,password=$password,authType=Basic",
+            "-dest:contentPath=$site,computerName=$endpoint,userName=$user,password=$password,authType=Basic,includeAcls=False",
+            '-disableLink:AppPoolExtension',
+            '-disableLink:ContentExtension',
+            '-disableLink:CertificateExtension',
             '-enableRule:AppOffline',
             '-enableRule:DoNotDeleteRule'
           )
