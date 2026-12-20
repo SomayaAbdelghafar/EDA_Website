@@ -56,7 +56,7 @@ jobs:
       - name: Check Web Deploy is installed
         shell: pwsh
         run: |
-          # The deploy action expects msdeploy.exe at this path
+          # The deploy step below runs msdeploy.exe from this path
           $msdeploy = 'C:\Program Files (x86)\IIS\Microsoft Web Deploy V3\msdeploy.exe'
           if (-not (Test-Path $msdeploy)) {
             Write-Host "Web Deploy not found, installing it"
@@ -65,12 +65,51 @@ jobs:
           if (-not (Test-Path $msdeploy)) { throw "msdeploy.exe is still missing at $msdeploy" }
 
       - name: Deploy with Web Deploy
-        # Stops the site, copies the new files, starts it again. Files only on the server are kept
-        # (target-delete off), so App_Data/contact-messages.jsonl survives every deploy.
-        uses: rasmusbuchholdt/simply-web-deploy@2.2.0
-        with:
-          website-name: ${{ secrets.WEBSITE_NAME }}
-          server-computer-name: ${{ secrets.SERVER_COMPUTER_NAME }}
-          server-username: ${{ secrets.SERVER_USERNAME }}
-          server-password: ${{ secrets.SERVER_PASSWORD }}
-          source-path: '\publish\'
+        shell: pwsh
+        # Secrets come in as environment variables and are never pasted into the script text, so characters such
+        # as $ # ; @ ` or a space in a password reach the server unchanged.
+        env:
+          WEBSITE_NAME: ${{ secrets.WEBSITE_NAME }}
+          SERVER_COMPUTER_NAME: ${{ secrets.SERVER_COMPUTER_NAME }}
+          SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+        run: |
+          foreach ($name in 'WEBSITE_NAME', 'SERVER_COMPUTER_NAME', 'SERVER_USERNAME', 'SERVER_PASSWORD') {
+            $raw = [Environment]::GetEnvironmentVariable($name)
+            if ([string]::IsNullOrWhiteSpace($raw)) { throw "The $name secret is missing or empty." }
+            if ($raw -ne $raw.Trim()) { Write-Host "Note: $name had spaces or line breaks around it (removed)." }
+          }
+          # Copy-paste often adds a space or line break: trim them
+          $site     = $env:WEBSITE_NAME.Trim()
+          $server   = $env:SERVER_COMPUTER_NAME.Trim().TrimEnd('/')
+          $user     = $env:SERVER_USERNAME.Trim()
+          $password = $env:SERVER_PASSWORD.Trim()
+          if ($password -match "[,`"']") {
+            throw "SERVER_PASSWORD contains a comma or a quote, which Web Deploy cannot accept. Set a WebDeploy password of letters and digits in MonsterASP and update the secret."
+          }
+          $endpoint = "$server/MsDeploy.axd?site=$site"
+
+          # Login check, for a clear message: HTTP 401 means MonsterASP rejected this user name and password for the site
+          $basic = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("${user}:${password}"))
+          try {
+            $check = Invoke-WebRequest -Uri $endpoint -Headers @{ Authorization = "Basic $basic" } -SkipHttpErrorCheck -SkipCertificateCheck -TimeoutSec 30
+            if ($check.StatusCode -eq 401) {
+              Write-Host "::error::MonsterASP rejected the login (HTTP 401). SERVER_USERNAME must be the 'Login' and SERVER_PASSWORD the 'Password' from Control Panel -> Websites -> the site -> Deploy -> 'Visual Studio access' (WebDeploy Enabled), not the account login from the welcome e-mail."
+            } else {
+              Write-Host "Login check: accepted (HTTP $($check.StatusCode))."
+            }
+          } catch { Write-Host "Login check skipped: $($_.Exception.Message)" }
+
+          # AppOffline: app_offline.htm is put up while copying, so the running site releases its files, then removed.
+          # DoNotDeleteRule: files that exist only on the server are kept, so App_Data/contact-messages.jsonl survives.
+          $msdeploy = 'C:\Program Files (x86)\IIS\Microsoft Web Deploy V3\msdeploy.exe'
+          $arguments = @(
+            '-verb:sync',
+            '-allowUntrusted',
+            "-source:contentPath=$((Resolve-Path publish).Path)",
+            "-dest:contentPath=$site,computerName=$endpoint,userName=$user,password=$password,authType=Basic",
+            '-enableRule:AppOffline',
+            '-enableRule:DoNotDeleteRule'
+          )
+          & $msdeploy $arguments
+          if ($LASTEXITCODE -ne 0) { throw "Web Deploy failed (exit code $LASTEXITCODE)." }
