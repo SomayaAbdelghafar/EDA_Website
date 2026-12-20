@@ -50,7 +50,12 @@ jobs:
           if (-not $env:EMAIL_PASSWORD) { Write-Warning "EMAIL_PASSWORD secret is not set: the contact form will not send e-mails." }
           @{
             Seo   = @{ NoIndex = $true }
-            Email = @{ Password = "$env:EMAIL_PASSWORD" }
+            Email = @{
+              Password = "$env:EMAIL_PASSWORD"
+              # TEMPORARY test (2026-12-20): requests sent from the test host go to the developer's own Gmail instead
+              # of the company. Delete this To line to send to the company address in appsettings.json again.
+              To = @('somayaabdelghafar82@gmail.com')
+            }
           } | ConvertTo-Json -Depth 5 | Set-Content -Path publish/appsettings.Production.json -Encoding utf8
 
       - name: Check Web Deploy is installed
