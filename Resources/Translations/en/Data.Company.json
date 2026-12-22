@@ -4,15 +4,24 @@
   "ShortName": "EDA Air Conditioning",
   "Tagline": "Expertise and professionalism in every project",
   "Description": "EDA Air Conditioning in Jeddah: design, supply, installation and maintenance of central, split and package AC, annual contracts and TRANE-warranted maintenance.",
-  "StreetAddress": "Intersection of Sari Street and Madinah Road",
+  // Address as the company gave it on 2026-12-22 (Address is shown in the top bar, footer and Contact page; StreetAddress goes to Google's structured data)
+  "StreetAddress": "Intersection of Sari Street and Madinah Road, Al Khuzaim Plaza, 3rd Floor, Office 11",
   "City": "Jeddah",
   "Region": "Makkah Province",
   "Country": "Saudi Arabia",
-  "Address": "Jeddah – Intersection of Sari Street and Madinah Road",
+  // \u00a0 = a non-breaking space, so the office number never sits alone on a new line
+  "Address": "Jeddah – Intersection of Sari Street and Madinah Road, Al Khuzaim Plaza, 3rd Floor, Office\u00a011",
   "About": {
-    "Intro": "EDA Central Air Conditioning is dedicated to providing the best air conditioning and refrigeration technology to its clients throughout Saudi Arabia. As a first step toward this goal, its founders brought in the best central air conditioning resources and equipment and partnered with trained, experienced professionals, so that the result is of the highest quality.",
-    "Design": "We design and build central air conditioning projects by calculating the heat loads of every building scientifically, using new technology that saves energy, raises efficiency and extends the life of the system.",
-    "Supply": "We also supply and install all types of air conditioners: split units, ducted split units and package units. We offer annual maintenance plans for villas, residential towers and restaurants with excellent service at fair prices, carried out by a team specialized in air conditioning maintenance to the best scientific standards.",
+    // Translation of the "Who we are" text the client sent on 2026-12-22. Intro and Design also appear in the home page's About section.
+    "Intro": "Based in Jeddah, EDA Air Conditioning & Refrigeration specializes in the design, supply, installation and maintenance of central air conditioning and ventilation systems for residential, commercial and industrial projects across Saudi Arabia.",
+    "Design": "We study the needs of every project and calculate its heat loads to choose the right systems, for efficient operation and lower energy consumption.",
+    "Team": "Our engineering and technical team stays with you through every stage of the project, from site survey and design to installation, commissioning and after-sales service.",
+    "Points": [
+      "Engineering design tailored to each project's requirements.",
+      "Solutions designed for energy efficiency.",
+      "A team of specialized engineers and technicians.",
+      "Routine maintenance contracts and after-sales service."
+    ],
     "Position": "The company holds a leading position in Saudi Arabia's air conditioning and indoor climate market, and has earned the trust of clients and suppliers who attest to its quality and integrity. This reflects our high standard of service and constant communication with our clients. EDA strives to keep its existing clients informed of new services and ideas and to win new ones, in the hope that our services meet your needs and ambitions."
   },
   "Values": {
@@ -29,7 +38,7 @@
       "Description": "Safety at work is a top priority. We keep our work sites clean and safe, and we protect our clients' property from any damage."
     },
     "partner": {
-      "Title": "Clients as Partners",
+      "Title": "Long-Term Partnership with Our Clients",
       "Description": "We treat every client as a partner in success, and always strive to satisfy them and meet their needs with the highest level of professionalism."
     },
     "punctuality": {
@@ -92,6 +101,7 @@
     "cenomi": "Cenomi – Al Yasmin Mall",
     "haifaa-mall": "Haifa Mall",
     "red-sea-mall": "Red Sea Mall",
-    "al-fahhad": "Ahmed Soliman Al Fahhad & Sons Co."
+    "al-fahhad": "Ahmed Soliman Al Fahhad & Sons Co.",
+    "ericsson": "Ericsson"
   }
 }

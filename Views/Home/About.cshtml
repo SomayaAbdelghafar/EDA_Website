@@ -17,10 +17,17 @@
             </div>
             <div class="col-lg-6">
                 <span class="eda-eyebrow">@T["About.Who.Eyebrow"]</span>
-                <h2 class="eda-title">@CompanyData.Name</h2>
+                <h2 class="eda-title">@T["About.Who.Title"]</h2>
+                <p class="eda-about-tagline">@T["About.Who.Tagline"]</p>
                 <p>@CompanyData.AboutIntro</p>
                 <p>@CompanyData.AboutDesign</p>
-                <p class="mb-0">@CompanyData.AboutSupply</p>
+                <p>@CompanyData.AboutTeam</p>
+                <ul class="eda-checklist mb-0">
+                    @foreach (var point in CompanyData.AboutPoints)
+                    {
+                        <li>@point</li>
+                    }
+                </ul>
             </div>
         </div>
     </div>

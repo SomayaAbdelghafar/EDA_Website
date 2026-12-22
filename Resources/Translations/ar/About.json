@@ -5,6 +5,9 @@
   "Description": "تعرف على شركة إيدا للتكييف والتبريد في جدة: من نحن، قيمنا، الهيكل التنظيمي، والسجل التجاري وشهادة التسجيل الضريبي.",
   "Who": {
     "Eyebrow": "من نحن؟",
+    // Title and tagline as the client sent them on 2026-12-22; the paragraphs and points are Data.Company.json → About
+    "Title": "إيدا للتكييف والتبريد",
+    "Tagline": "خبرة هندسية تمنحك راحة تدوم",
     "ImageAlt": "وحدة تكييف"
   },
   "Position": {

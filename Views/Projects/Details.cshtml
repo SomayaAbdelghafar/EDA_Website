@@ -70,7 +70,7 @@
                         <li><i class="bi bi-images"></i><span>@T["Projects.Details.Photos"]</span><strong>@images.Count</strong></li>
                         <li><i class="bi bi-building"></i><span>@T["Projects.Details.Contractor"]</span><strong>@CompanyData.Name</strong></li>
                     </ul>
-                    <a class="btn btn-success w-100" asp-controller="Home" asp-action="Contact"><i class="bi bi-send"></i> @T["Projects.Details.RequestSimilar"]</a>
+                    <a class="btn btn-success w-100" asp-controller="Home" asp-action="Contact" asp-fragment="request"><i class="bi bi-send"></i> @T["Projects.Details.RequestSimilar"]</a>
                     <a class="btn btn-outline-success w-100 mt-2" href="@CompanyData.WhatsAppUrl(T["Shared.WhatsApp.ProjectMessage", Model.Title])" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> @T["Shared.WhatsApp.Label"]</a>
                 </aside>
             </div>

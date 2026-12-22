@@ -30,10 +30,12 @@ public static class CompanyData
     public static string DefaultDescription => Translations.Get("Data.Company.Description");
 
     // ---------- Contact (the same in every language) ----------
+    // Display format asked for by the client: +966 54 001 0402. Pages always show it inside dir="ltr",
+    // so the "+" and the digit groups keep their left-to-right order on Arabic pages.
     public const string Phone1 = "+966547777603";
-    public const string Phone1Display = "966 547777603";
+    public const string Phone1Display = "+966 54 777 7603";
     public const string Phone2 = "+966540010402";
-    public const string Phone2Display = "966 540010402";
+    public const string Phone2Display = "+966 54 001 0402";
     public const string WhatsApp = "966540010402";
     public const string Email = "edaac.co@gmail.com";
 
@@ -54,6 +56,13 @@ public static class CompanyData
     public const string VatNumber = "311507541300003";
     public const string CrIssueDate = "25/12/2022";
 
+    /// <summary>
+    /// Photo of the valid TRANE license certificate. When set, the home page's TRANE section shows a
+    /// "view the license certificate" button that opens it. Empty until the company sends the certificate and
+    /// agrees to publish it: put the photo in wwwroot/images/site/ and set its path, e.g. "/images/site/cert-trane.jpg".
+    /// </summary>
+    public const string TraneCertificateImage = "";
+
     public static string WhatsAppUrl(string? text = null) =>
         $"https://wa.me/{WhatsApp}" + (string.IsNullOrEmpty(text) ? "" : "?text=" + Uri.EscapeDataString(text));
 
@@ -64,7 +73,8 @@ public static class CompanyData
     // ---------- About (text: Data.Company.json → About) ----------
     public static string AboutIntro => Translations.Get("Data.Company.About.Intro");
     public static string AboutDesign => Translations.Get("Data.Company.About.Design");
-    public static string AboutSupply => Translations.Get("Data.Company.About.Supply");
+    public static string AboutTeam => Translations.Get("Data.Company.About.Team");
+    public static IReadOnlyList<string> AboutPoints => Translations.List("Data.Company.About.Points");
     public static string AboutPosition => Translations.Get("Data.Company.About.Position");
 
     // Text: Data.Company.json → Values.{id}
@@ -143,7 +153,8 @@ public static class CompanyData
         new("cenomi", "/images/clients/cenomi.webp"),
         new("haifaa-mall", "/images/clients/haifaa-mall.webp"),
         new("red-sea-mall", "/images/clients/red-sea-mall.webp"),
-        new("al-fahhad", "/images/clients/al-fahhad.webp")
+        new("al-fahhad", "/images/clients/al-fahhad.webp"),
+        new("ericsson", "/images/clients/ericsson.webp")
     ];
 
     // ---------- Project categories (text: Data.ProjectCategories.json → {slug}) ----------

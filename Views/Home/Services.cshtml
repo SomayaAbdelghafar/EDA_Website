@@ -43,7 +43,7 @@
                         </ul>
                         <div class="d-flex flex-wrap gap-2">
                             <a class="btn btn-primary" asp-controller="Home" asp-action="ServiceDetails" asp-route-slug="@s.Slug">@T["Services.DetailsAndFaq"] <i class="bi bi-arrow-left eda-flip-ltr"></i></a>
-                            <a class="btn btn-outline-primary" asp-controller="Home" asp-action="Contact" asp-route-service="@s.Slug">@T["Services.RequestThis"]</a>
+                            <a class="btn btn-outline-primary" asp-controller="Home" asp-action="Contact" asp-route-service="@s.Slug" asp-fragment="request">@T["Services.RequestThis"]</a>
                         </div>
                     </div>
                 </div>

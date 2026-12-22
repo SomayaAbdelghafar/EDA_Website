@@ -140,16 +140,62 @@
                 var field = form.querySelector('[name="' + name + '"]');
                 return field ? field.value.trim() : "";
             };
-            // The service list sends a slug; the message shows the service's name as the visitor saw it
-            var service = form.querySelector('[name="Service"]');
-            var serviceName = service && service.value ? service.options[service.selectedIndex].text.trim() : "";
+            // The lists send slugs; the message shows the names as the visitor saw them
+            var chosen = function (name) {
+                var list = form.querySelector('[name="' + name + '"]');
+                return list && list.value ? list.options[list.selectedIndex].text.trim() : "";
+            };
+            var files = form.querySelector('[name="Attachments"]');
             var lines = [t("whatsAppIntro")];
             if (val("Name")) lines.push(t("whatsAppName") + " " + val("Name"));
             if (val("Phone")) lines.push(t("whatsAppPhone") + " " + val("Phone"));
             if (val("City")) lines.push(t("whatsAppCity") + " " + val("City"));
-            if (serviceName) lines.push(t("whatsAppService") + " " + serviceName);
+            if (chosen("Service")) lines.push(t("whatsAppService") + " " + chosen("Service"));
+            if (chosen("FacilityType")) lines.push(t("whatsAppFacility") + " " + chosen("FacilityType"));
             if (val("Message")) lines.push(t("whatsAppDetails") + " " + val("Message"));
+            // A WhatsApp link cannot carry files: the visitor sends them in the chat
+            if (files && files.files && files.files.length) lines.push(t("whatsAppAttachments"));
             window.open("https://wa.me/" + waButton.dataset.wa + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+        });
+    }
+
+    // ---------- Contact form: check the attached files as soon as they are chosen ----------
+    // Same limits as the server (Services/ContactAttachments.cs), written into the input's data-eda-files-* attributes
+    var fileInput = document.querySelector("[data-eda-files]");
+    if (fileInput) {
+        var fileMessage = document.querySelector('[data-valmsg-for="' + fileInput.name + '"]');
+        var fileBox = fileInput.closest(".eda-file");
+        var fileNames = fileBox && fileBox.querySelector("[data-eda-file-names]");
+        // The picker's own text is in the page's language: the chosen files' names, or "no file chosen"
+        var showFileNames = function () {
+            var names = Array.prototype.map.call(fileInput.files || [], function (f) { return f.name; });
+            if (fileNames) {
+                fileNames.textContent = names.length ? "" : fileNames.dataset.empty;
+                // Each name in its own <bdi>, so Arabic and English names keep their own direction side by side
+                names.forEach(function (name, i) {
+                    if (i) fileNames.appendChild(document.createTextNode(isRtl ? "، " : ", "));
+                    fileNames.appendChild(document.createElement("bdi")).textContent = name;
+                });
+            }
+            if (fileBox) fileBox.classList.toggle("has-files", names.length > 0);
+        };
+        showFileNames(); // the browser may restore a choice when coming back to the page
+        fileInput.addEventListener("change", function () {
+            var files = Array.prototype.slice.call(fileInput.files || []);
+            var allowed = fileInput.accept.toLowerCase().split(",");
+            var total = files.reduce(function (sum, f) { return sum + f.size; }, 0);
+            var wrongType = files.filter(function (f) {
+                var dot = f.name.lastIndexOf(".");
+                return dot < 0 || allowed.indexOf(f.name.slice(dot).toLowerCase()) < 0;
+            })[0];
+            var problem = "";
+            if (wrongType) problem = fileInput.dataset.edaFilesMsgType.replace("{0}", wrongType.name);
+            else if (files.length > Number(fileInput.dataset.edaFilesMax)) problem = fileInput.dataset.edaFilesMsgCount;
+            else if (total > Number(fileInput.dataset.edaFilesMaxBytes)) problem = fileInput.dataset.edaFilesMsgSize;
+            if (problem) fileInput.value = ""; // nothing unsuitable is sent; the visitor chooses again
+            fileInput.classList.toggle("input-validation-error", !!problem);
+            if (fileMessage) fileMessage.textContent = problem;
+            showFileNames();
         });
     }
 

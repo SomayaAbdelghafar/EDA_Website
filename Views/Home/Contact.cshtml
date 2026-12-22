@@ -9,6 +9,8 @@
     var success = TempData["ContactSuccess"] as string;
     // Static preview on GitHub Pages has no server to receive the form (see tools/export_static.py)
     var staticPreview = Configuration.GetValue<bool>("StaticPreview");
+    // Working hours: Contact.json → Office.Hours (hidden while the list is empty)
+    var hoursCount = Translations.Count("Contact.Office.Hours");
 }
 <partial name="_PageHeader" />
 
@@ -49,7 +51,8 @@
 
         <div class="row g-4 g-lg-5">
             <div class="col-lg-7">
-                <div class="eda-form-card">
+                @* id="request": the site's request buttons link to /contact#request, which opens the form directly *@
+                <div class="eda-form-card" id="request">
                     <h2 class="eda-title">@T["Contact.Form.Title"]</h2>
                     <p class="text-secondary">@T["Contact.Form.Intro"]</p>
 
@@ -78,15 +81,17 @@
                         </div>
                     }
 
-                    <form asp-action="Contact" method="post" novalidate id="contactForm">
+                    @* multipart/form-data: the form can carry a plan or photos (Services/ContactAttachments.cs) *@
+                    <form asp-action="Contact" method="post" enctype="multipart/form-data" novalidate id="contactForm">
                         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                         @* Honeypot against spam bots: hidden from visitors and screen readers *@
                         <div class="visually-hidden" aria-hidden="true">
                             <label for="Website">@T["Contact.Form.Honeypot"]</label>
                             <input asp-for="Website" tabindex="-1" autocomplete="off" />
                         </div>
+                        @* Field order as the client asked: name, mobile, city, service, building type, details, attachment, email *@
                         <div class="row g-3">
-                            <div class="col-md-6">
+                            <div class="col-12">
                                 <label asp-for="Name" class="form-label"></label>
                                 <input asp-for="Name" class="form-control" autocomplete="name" />
                                 <span asp-validation-for="Name" class="text-danger small"></span>
@@ -97,33 +102,72 @@
                                 <span asp-validation-for="Phone" class="text-danger small"></span>
                             </div>
                             <div class="col-md-6">
-                                <label asp-for="Email" class="form-label"></label>
-                                <input asp-for="Email" class="form-control" dir="ltr" autocomplete="email" />
-                                <span asp-validation-for="Email" class="text-danger small"></span>
-                            </div>
-                            <div class="col-md-6">
                                 <label asp-for="City" class="form-label"></label>
-                                <input asp-for="City" class="form-control" placeholder="@T["Contact.Form.CityPlaceholder"]" />
+                                <input asp-for="City" class="form-control" autocomplete="address-level2" placeholder="@T["Contact.Form.CityPlaceholder"]" />
                                 <span asp-validation-for="City" class="text-danger small"></span>
                             </div>
-                            <div class="col-12">
+                            <div class="col-md-6">
                                 <label asp-for="Service" class="form-label"></label>
-                                @* Values are the language-neutral slugs, so a chosen service survives a language switch *@
+                                @* Values are language-neutral slugs, so a chosen service survives a language switch *@
                                 <select asp-for="Service" class="form-select">
                                     <option value="">@T["Contact.Form.ChooseService"]</option>
+                                    <option value="@ContactViewModel.SiteSurvey">@T["Contact.Form.SiteSurvey"]</option>
                                     @foreach (var s in CompanyData.Services)
                                     {
                                         <option value="@s.Slug">@s.Title</option>
                                     }
                                     <option value="@ContactViewModel.OtherService">@T["Contact.Form.OtherService"]</option>
                                 </select>
+                                <span asp-validation-for="Service" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="FacilityType" class="form-label"></label>
+                                <select asp-for="FacilityType" class="form-select">
+                                    <option value="">@T["Contact.Form.ChooseFacility"]</option>
+                                    @foreach (var f in ContactViewModel.FacilityTypes)
+                                    {
+                                        <option value="@f">@T[$"Contact.Facilities.{f}"]</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="FacilityType" class="text-danger small"></span>
                             </div>
                             <div class="col-12">
                                 <label asp-for="Message" class="form-label"></label>
                                 <textarea asp-for="Message" class="form-control" rows="5" placeholder="@T["Contact.Form.MessagePlaceholder"]"></textarea>
                                 <span asp-validation-for="Message" class="text-danger small"></span>
                             </div>
-                            <div class="col-12 d-flex flex-wrap gap-2">
+                            <div class="col-md-6">
+                                <label asp-for="Attachments" class="form-label"></label>
+                                @*
+                                    The real file input lies invisibly over the box, so a click anywhere opens the picker and keyboard
+                                    and screen readers use the native control; the visible texts are the page's, not the browser's.
+                                    Written by hand rather than with asp-for, which would print the file list as the input's value.
+                                    data-eda-files*: site.js checks the chosen files with the same limits as the server.
+                                *@
+                                <div class="eda-file">
+                                    <input type="file" id="Attachments" name="Attachments" multiple
+                                           class="eda-file-input @(ViewData.ModelState[nameof(ContactViewModel.Attachments)]?.Errors.Count > 0 ? "input-validation-error" : "")"
+                                           accept="@ContactAttachments.Accept" aria-describedby="attachmentsHelp"
+                                           data-eda-files data-eda-files-max="@ContactAttachments.MaxFiles" data-eda-files-max-bytes="@ContactAttachments.MaxTotalBytes"
+                                           data-eda-files-msg-count="@T["Contact.Validation.AttachmentsTooMany", ContactAttachments.MaxFiles]"
+                                           data-eda-files-msg-size="@T["Contact.Validation.AttachmentsTooLarge", ContactAttachments.MaxTotalMegabytes]"
+                                           data-eda-files-msg-type="@T["Contact.Validation.AttachmentType"]" />
+                                    <span class="eda-file-button" aria-hidden="true"><i class="bi bi-paperclip"></i> @T["Contact.Form.ChooseFiles"]</span>
+                                    <span class="eda-file-names" aria-hidden="true" data-eda-file-names data-empty="@T["Contact.Form.NoFiles"]">@T["Contact.Form.NoFiles"]</span>
+                                </div>
+                                <div id="attachmentsHelp" class="form-text">@T["Contact.Form.AttachmentsHint", ContactAttachments.MaxFiles, ContactAttachments.MaxTotalMegabytes]</div>
+                                @if (Model.Attachments.Count > 0)
+                                {
+                                    <div class="small text-danger">@T["Contact.Form.Reattach"]</div>
+                                }
+                                <span asp-validation-for="Attachments" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label"></label>
+                                <input asp-for="Email" class="form-control" dir="ltr" autocomplete="email" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12 d-flex flex-wrap gap-2 mt-4">
                                 <button type="submit" class="btn btn-success btn-lg"><i class="bi bi-send"></i> @T["Contact.Form.Submit"]</button>
                                 <button type="button" class="btn btn-outline-success btn-lg" id="sendWhatsApp" data-wa="@CompanyData.WhatsApp"><i class="bi bi-whatsapp"></i> @T["Contact.Form.SendWhatsApp"]</button>
                             </div>
@@ -132,8 +176,28 @@
                 </div>
             </div>
             <div class="col-lg-5">
-                <div class="eda-map">
-                    <iframe src="@CompanyData.MapEmbedUrl" title="@T["Contact.MapTitle"]" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                @* The office: address, working hours (when set) and its place on the map *@
+                <div class="eda-office">
+                    <div class="eda-office-info">
+                        <h3><i class="bi bi-geo-alt"></i> @T["Contact.Office.Title"]</h3>
+                        <p>@CompanyData.Address</p>
+                        @if (hoursCount > 0)
+                        {
+                            <h4><i class="bi bi-clock"></i> @T["Contact.Office.HoursTitle"]</h4>
+                            <ul class="eda-office-hours">
+                                @for (var i = 0; i < hoursCount; i++)
+                                {
+                                    <li><span>@T[$"Contact.Office.Hours.{i}.Days"]</span> <span>@T[$"Contact.Office.Hours.{i}.Time"]</span></li>
+                                }
+                            </ul>
+                        }
+                        <a class="btn btn-outline-primary btn-sm" href="@CompanyData.MapLinkUrl" target="_blank" rel="noopener">
+                            <i class="bi bi-signpost-split"></i> @T["Contact.Office.Directions"]
+                        </a>
+                    </div>
+                    <div class="eda-map">
+                        <iframe src="@CompanyData.MapEmbedUrl" title="@T["Contact.MapTitle"]" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                    </div>
                 </div>
                 <div class="eda-hours mt-4">
                     <h3><i class="bi bi-info-circle"></i> @T["Contact.Why.Title"]</h3>

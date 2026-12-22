@@ -204,6 +204,11 @@ h1, h2, h3, h4 {
 .eda-topbar a:hover { color: #fff; }
 .eda-topbar i { color: #5fd08f; margin-inline-end: .25rem; }
 
+/* The full address (building, floor, office) is long: on narrower screens it moves to its own line
+   instead of squeezing the phone numbers and email, which never break across lines. */
+.eda-topbar .container { flex-wrap: wrap; column-gap: 1.5rem; row-gap: .2rem; }
+.eda-topbar a { white-space: nowrap; }
+
 .navbar.eda-navbar {
   --bs-navbar-color: var(--eda-blue);
   --bs-navbar-hover-color: var(--eda-green);
@@ -400,6 +405,9 @@ h1, h2, h3, h4 {
 .eda-eyebrow-light { color: #8ff0b9; }
 
 .eda-title { font-size: clamp(1.5rem, 2.6vw, 2rem); margin-bottom: 1rem; }
+
+/* About page: the short line under the "Who we are" title */
+.eda-about-tagline { margin-top: -.5rem; font-size: 1.2rem; font-weight: 700; color: #2f3a4c; }
 
 .eda-checklist { list-style: none; padding: 0; margin: 0 0 1.25rem; }
 
@@ -986,8 +994,9 @@ h1, h2, h3, h4 {
 }
 
 .eda-tl-features li:hover > i { background: var(--trane-red); color: #fff; }
-.eda-tl-features h3 { font-size: 1rem; margin: 0 0 .15rem; }
-.eda-tl-features p { margin: 0; font-size: .88rem; line-height: 1.7; color: #5d6778; }
+/* each point is one short line, centred on its icon */
+.eda-tl-features li { align-items: center; }
+.eda-tl-features span { font-size: .98rem; font-weight: 700; line-height: 1.6; }
 
 @media (max-width: 575.98px) {
   .eda-tl-features { grid-template-columns: 1fr; }
@@ -1196,6 +1205,29 @@ h1, h2, h3, h4 {
   box-shadow: 0 0 0 4px rgba(255, 255, 255, .12);
 }
 
+/* "view the license certificate": only rendered once CompanyData.TraneCertificateImage is set */
+.eda-tl-cert {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  width: fit-content;
+  margin: 1.25rem auto 0;
+  padding: .5rem 1.25rem;
+  border-radius: 2rem;
+  background: #fff;
+  border: 1px solid #d6deea;
+  color: var(--eda-blue);
+  font-weight: 700;
+  font-size: .92rem;
+  text-decoration: none;
+  transition: border-color .2s ease, color .2s ease;
+}
+
+.eda-tl-cert:hover { border-color: var(--trane-red); color: var(--trane-red); }
+
 @media (max-width: 575.98px) {
   .eda-tl-visual { padding: 2.5rem .75rem 1rem; }
   .eda-tl-seal { width: 88px; height: 88px; }
@@ -1357,16 +1389,8 @@ h1, h2, h3, h4 {
 .eda-project-city i { color: var(--eda-green); }
 .eda-project-more { margin-top: auto; color: var(--eda-green); font-weight: 700; font-size: .92rem; }
 
-/* ---------- TRANE band & CTA ---------- */
-.eda-trane {
-  padding: 4rem 0;
-  color: rgba(255, 255, 255, .88);
-  background:
-    linear-gradient(var(--eda-gradient-to-end), rgba(3, 110, 55, .95), rgba(3, 139, 70, .85)),
-    url("/images/site/chillers.jpg") center / cover no-repeat;
-}
-
-.eda-trane h2, .eda-cta h2 { color: #fff; font-size: clamp(1.4rem, 2.6vw, 2rem); }
+/* ---------- CTA ---------- */
+.eda-cta h2 { color: #fff; font-size: clamp(1.4rem, 2.6vw, 2rem); }
 
 .eda-cta {
   padding: 3.5rem 0;
@@ -1374,11 +1398,11 @@ h1, h2, h3, h4 {
   color: rgba(255, 255, 255, .85);
 }
 
-.eda-cta .btn-lg, .eda-trane .btn-lg { border-radius: 2rem; font-weight: 700; padding-inline: 1.5rem; }
-.eda-cta .btn-light, .eda-trane .btn-light { color: var(--eda-blue); }
+.eda-cta .btn-lg { border-radius: 2rem; font-weight: 700; padding-inline: 1.5rem; }
+.eda-cta .btn-light { color: var(--eda-blue); }
 
 /* ---------- Clients ---------- */
-/* Flex instead of grid so an incomplete last row is centred (11 logos = 5 + 5 + 1) */
+/* Flex instead of grid so an incomplete last row is centred (12 logos = 5 + 5 + 2) */
 .eda-clients {
   --cols: 5;
   --gap: 1.25rem;
@@ -1832,6 +1856,35 @@ h1, h2, h3, h4 {
 .eda-form-card .form-label { font-weight: 700; color: var(--eda-blue); }
 .eda-form-card .form-control, .eda-form-card .form-select { padding: .7rem .9rem; border-radius: .7rem; }
 .eda-form-card .btn-lg { border-radius: 2rem; font-weight: 700; }
+.eda-form-card .form-text { font-size: .8rem; }
+
+/* File picker in the page's language: the native input lies invisibly over the box (Contact.cshtml) */
+.eda-file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: calc(2.9rem + 2px); /* as tall as the other fields */
+  padding: .4rem .5rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: .7rem;
+  background: #fff;
+}
+.eda-file-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.eda-file-button {
+  flex: none;
+  padding: .3rem .85rem;
+  border-radius: 2rem;
+  background: rgba(var(--eda-green-rgb), .1);
+  color: var(--eda-green);
+  font-size: .9rem;
+  font-weight: 700;
+}
+.eda-file-names { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #6c757d; font-size: .9rem; }
+.eda-file.has-files .eda-file-names { color: var(--eda-blue); font-weight: 600; }
+.eda-file:hover .eda-file-button { background: rgba(var(--eda-green-rgb), .18); }
+.eda-file:focus-within { border-color: rgba(var(--eda-green-rgb), .6); box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color); }
+.eda-file:has(.input-validation-error) { border-color: var(--bs-danger); }
 .input-validation-error { border-color: var(--bs-danger) !important; }
 
 .eda-map {
@@ -1842,6 +1895,20 @@ h1, h2, h3, h4 {
 }
 
 .eda-map iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+/* Office box beside the contact form: address, working hours, then the map in the same frame */
+.eda-office { border-radius: 1.25rem; overflow: hidden; border: 1px solid #e6ebf3; background: #f4f7fb; }
+.eda-office-info { padding: 1.5rem; }
+.eda-office h3 { font-size: 1.1rem; margin-bottom: .35rem; }
+.eda-office h4 { font-size: 1rem; margin: 1rem 0 .35rem; }
+.eda-office i { color: var(--eda-green); }
+.eda-office p { margin-bottom: 1rem; }
+.eda-office .btn { border-radius: 2rem; font-weight: 700; }
+.eda-office .btn i { color: inherit; }
+.eda-office-hours { list-style: none; padding: 0; margin: 0 0 1rem; }
+.eda-office-hours li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; padding: .35rem 0; border-bottom: 1px dashed #d9e1ec; }
+.eda-office-hours li span:first-child { font-weight: 700; }
+.eda-office .eda-map { border: 0; border-top: 1px solid #e6ebf3; border-radius: 0; }
 
 .eda-hours { padding: 1.5rem; border-radius: 1.25rem; background: var(--eda-blue); color: rgba(255, 255, 255, .88); }
 .eda-hours h3 { color: #fff; font-size: 1.1rem; }

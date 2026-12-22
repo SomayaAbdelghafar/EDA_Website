@@ -43,11 +43,22 @@ public partial class ContactEmailSender(IOptions<EmailOptions> options, ILogger<
         }
 
         message.Subject = $"طلب جديد من الموقع: {OneLine(string.IsNullOrWhiteSpace(model.Service) ? "استفسار" : ServiceName(model.Service))} – {OneLine(model.Name)}";
-        message.Body = new BodyBuilder
+        var body = new BodyBuilder
         {
             TextBody = BuildText(model, receivedAt),
             HtmlBody = BuildHtml(model, receivedAt),
-        }.ToMessageBody();
+        };
+        // The plan or photos the customer attached (already checked by ContactAttachments in the controller)
+        foreach (var file in model.Attachments)
+        {
+            var contentType = await ContactAttachments.ContentTypeAsync(file, cancellationToken) ?? "application/octet-stream";
+            var content = new MemoryStream((int)file.Length);
+            await using (var upload = file.OpenReadStream())
+                await upload.CopyToAsync(content, cancellationToken);
+            content.Position = 0;
+            body.Attachments.Add(ContactAttachments.FileName(file), content, ContentType.Parse(contentType));
+        }
+        message.Body = body.ToMessageBody();
 
         using var client = new SmtpClient { Timeout = 20_000 };
         await client.ConnectAsync(o.Host, o.Port, o.Security, cancellationToken);
@@ -56,7 +67,8 @@ public partial class ContactEmailSender(IOptions<EmailOptions> options, ILogger<
         await client.SendAsync(message, cancellationToken);
         await client.DisconnectAsync(true, cancellationToken);
 
-        logger.LogInformation("Contact request from {Name} emailed to {Recipients}", model.Name, string.Join(", ", recipients));
+        logger.LogInformation("Contact request from {Name} emailed to {Recipients} with {Attachments} attachment(s)",
+            model.Name, string.Join(", ", recipients), model.Attachments.Count);
     }
 
     private static string BuildText(ContactViewModel m, DateTimeOffset receivedAt)
@@ -68,12 +80,20 @@ public partial class ContactEmailSender(IOptions<EmailOptions> options, ILogger<
         sb.AppendLine($"رقم الجوال: {m.Phone}");
         if (!string.IsNullOrWhiteSpace(m.Email)) sb.AppendLine($"البريد الإلكتروني: {m.Email}");
         if (!string.IsNullOrWhiteSpace(m.City)) sb.AppendLine($"المدينة: {m.City}");
-        sb.AppendLine($"الخدمة المطلوبة: {ServiceName(m.Service)}");
+        sb.AppendLine($"نوع الخدمة المطلوبة: {ServiceName(m.Service)}");
+        sb.AppendLine($"نوع المنشأة: {FacilityName(m.FacilityType)}");
         sb.AppendLine($"لغة الموقع: {VisitorLanguage()}");
         sb.AppendLine($"وقت الاستلام: {FormatTime(receivedAt)}");
         sb.AppendLine();
         sb.AppendLine("تفاصيل الطلب:");
         sb.AppendLine(m.Message);
+        if (m.Attachments.Count > 0)
+        {
+            sb.AppendLine();
+            sb.AppendLine("المرفقات (مرفقة بهذه الرسالة):");
+            foreach (var file in m.Attachments)
+                sb.AppendLine($"- {ContactAttachments.FileName(file)} ({ContactAttachments.Size(file.Length)})");
+        }
         return sb.ToString();
     }
 
@@ -96,9 +116,14 @@ public partial class ContactEmailSender(IOptions<EmailOptions> options, ILogger<
             Row("البريد الإلكتروني", $"""<a href="mailto:{E(m.Email)}" dir="ltr" style="color:#157347;">{E(m.Email)}</a>""");
         if (!string.IsNullOrWhiteSpace(m.City))
             Row("المدينة", E(m.City));
-        Row("الخدمة المطلوبة", E(ServiceName(m.Service)));
+        Row("نوع الخدمة المطلوبة", E(ServiceName(m.Service)));
+        Row("نوع المنشأة", E(FacilityName(m.FacilityType)));
         Row("لغة الموقع", E(VisitorLanguage()));
         Row("تفاصيل الطلب", E(m.Message).ReplaceLineEndings("<br>"));
+        if (m.Attachments.Count > 0)
+            Row("المرفقات", string.Join("<br>", m.Attachments.Select(f =>
+                $"""<span dir="auto">{E(ContactAttachments.FileName(f))}</span> ({E(ContactAttachments.Size(f.Length))})""")) +
+                """<br><span style="color:#666;font-size:13px;">الملفات مرفقة بهذه الرسالة.</span>""");
         Row("وقت الاستلام", E(FormatTime(receivedAt)));
 
         return $"""
@@ -126,10 +151,18 @@ public partial class ContactEmailSender(IOptions<EmailOptions> options, ILogger<
         var staffLanguage = SiteLanguages.Default.Code;
         if (slug == ContactViewModel.OtherService)
             return Translations.Get("Contact.Form.OtherService", staffLanguage);
+        if (slug == ContactViewModel.SiteSurvey)
+            return Translations.Get("Contact.Form.SiteSurvey", staffLanguage);
         return CompanyData.FindService(slug) is { } service
             ? Translations.Get($"Data.Services.{service.Slug}.Title", staffLanguage)
             : slug;
     }
+
+    /// <summary>The chosen building type's name in the default language (the form sends its slug).</summary>
+    private static string FacilityName(string? slug) =>
+        ContactViewModel.FacilityChoice(slug) is { } facility
+            ? Translations.Get($"Contact.Facilities.{facility}", SiteLanguages.Default.Code)
+            : string.IsNullOrWhiteSpace(slug) ? "—" : slug;
 
     /// <summary>Language of the page the form was sent from ("العربية", "English").</summary>
     private static string VisitorLanguage() => SiteLanguages.Current.NativeName;

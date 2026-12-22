@@ -34,26 +34,52 @@ public class HomeController(ILogger<HomeController> logger, IWebHostEnvironment 
         return service is null ? NotFound() : View(service);
     }
 
-    /// <summary>?service={slug} (from a service's "request this service" button) preselects that service.</summary>
+    /// <summary>
+    /// ?service={slug} preselects that service: a service's "request this service" button, or "site-survey" from the
+    /// home page's "request a site visit" button. Those buttons link to /contact#request, which opens the form directly.
+    /// </summary>
     [HttpGet("contact")]
     public IActionResult Contact(string? service)
     {
-        var model = new ContactViewModel { Service = CompanyData.FindService(service)?.Slug };
+        var model = new ContactViewModel { Service = ContactViewModel.ServiceChoice(service) };
         return View(model);
     }
 
     [HttpPost("contact")]
     [ValidateAntiForgeryToken]
+    // Room for the optional attachments (a plan or photos), on this form only
+    [RequestSizeLimit(ContactAttachments.MaxRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = ContactAttachments.MaxRequestBytes)]
     public async Task<IActionResult> Contact(ContactViewModel model)
     {
+        // The two lists send fixed values; anything else did not come from the form
+        if (!string.IsNullOrEmpty(model.Service))
+        {
+            model.Service = ContactViewModel.ServiceChoice(model.Service);
+            if (model.Service is null)
+                ModelState.AddModelError(nameof(model.Service), Translations.Get("Contact.Validation.ServiceInvalid"));
+        }
+        if (!string.IsNullOrEmpty(model.FacilityType))
+        {
+            model.FacilityType = ContactViewModel.FacilityChoice(model.FacilityType);
+            if (model.FacilityType is null)
+                ModelState.AddModelError(nameof(model.FacilityType), Translations.Get("Contact.Validation.FacilityInvalid"));
+        }
+
+        model.Attachments = ContactAttachments.Chosen(model.Attachments);
+        if (await ContactAttachments.FindProblemAsync(model.Attachments, HttpContext.RequestAborted) is { } problem)
+            ModelState.AddModelError(nameof(model.Attachments), problem);
+
         if (!ModelState.IsValid)
             return View(model);
 
         var receivedAt = DateTimeOffset.UtcNow;
         var isSpam = !string.IsNullOrWhiteSpace(model.Website);
-        logger.LogInformation("Contact request from {Name} ({Phone}) about {Service}", model.Name, model.Phone, model.Service);
+        logger.LogInformation("Contact request from {Name} ({Phone}) about {Service} for a {FacilityType}, {Attachments} attachment(s)",
+            model.Name, model.Phone, model.Service, model.FacilityType, model.Attachments.Count);
 
         // A backup copy goes to App_Data/contact-messages.jsonl so a request is never lost, even if email fails
+        // (the attachments' names only: the files themselves are only e-mailed)
         await SaveCopyAsync(model, receivedAt, isSpam);
 
         if (isSpam)
@@ -87,7 +113,8 @@ public class HomeController(ILogger<HomeController> logger, IWebHostEnvironment 
             Directory.CreateDirectory(dir);
             var line = JsonSerializer.Serialize(new
             {
-                ReceivedAt = receivedAt, model.Name, model.Phone, model.Email, model.Service, model.City, model.Message,
+                ReceivedAt = receivedAt, model.Name, model.Phone, model.Email, model.Service, model.FacilityType, model.City, model.Message,
+                Attachments = model.Attachments.Select(f => new { Name = ContactAttachments.FileName(f), Size = f.Length }),
                 Language = SiteLanguages.Current.Code, Spam = isSpam
             }, JsonOptions);
             await FileLock.WaitAsync();
@@ -104,9 +131,14 @@ public class HomeController(ILogger<HomeController> logger, IWebHostEnvironment 
     public IActionResult Privacy() => View();
 
     /// <summary>Target of UseStatusCodePagesWithReExecute: keeps the original status code.</summary>
+    /// <remarks>
+    /// The code is read from the URL rather than bound as a parameter: a re-executed POST whose body cannot be read
+    /// (for example a contact form over the upload limit) makes parameter binding fail, which showed the 404 page.
+    /// </remarks>
     [Route("status/{code:int}")]
-    public IActionResult StatusPage(int code)
+    public IActionResult StatusPage()
     {
+        var code = int.TryParse(Convert.ToString(RouteData.Values["code"], System.Globalization.CultureInfo.InvariantCulture), out var c) ? c : 0;
         if (code < 400 || code > 599)
             code = StatusCodes.Status404NotFound;
         Response.StatusCode = code;

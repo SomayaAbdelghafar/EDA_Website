@@ -5,7 +5,7 @@
   "Intro": "At {0}, we respect the privacy of our website's visitors. This page explains how we handle the information you share with us.",
   "Collected": {
     "Title": "Information We Collect",
-    "Text": "When you use the “Contact Us” form, we collect your name, mobile number, email address (optional), city and request details, solely to respond to your inquiry and provide the quotation or service you asked for."
+    "Text": "When you use the “Contact Us” form, we collect your name, mobile number, city, the type of service, the building type and the request details, plus your email address and any files you choose to attach, solely to respond to your inquiry and provide the quotation or service you asked for. Attached files reach us by email and are never published on the website."
   },
   "Use": {
     "Title": "How We Use Your Information",

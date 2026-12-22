@@ -13,16 +13,15 @@
     "Home": "الرئيسية",
     "About": "من نحن",
     "Services": "خدماتنا",
-    "Projects": "سابقة الأعمال",
+    "Projects": "مشاريعنا",
     "Contact": "تواصل معنا",
     "Privacy": "سياسة الخصوصية"
   },
   "Actions": {
     "RequestQuote": "اطلب عرض سعر",
     "CallNow": "اتصل الآن",
-    "Details": "التفاصيل",
-    "AllProjects": "جميع المشاريع",
-    "AllProjectsCount": "جميع المشاريع ({0})"
+    "Details": "تعرّف على الخدمة",
+    "AllProjects": "استعرض جميع المشاريع"
   },
   "Footer": {
     "About": "نقدم أفضل تكنولوجيا التكييف والتبريد لعملائنا في جميع أنحاء المملكة العربية السعودية: تصميم، توريد، تركيب، تشغيل وصيانة.",
@@ -68,7 +67,9 @@
     "whatsAppName": "الاسم:",
     "whatsAppPhone": "الجوال:",
     "whatsAppCity": "المدينة:",
-    "whatsAppService": "الخدمة:",
-    "whatsAppDetails": "التفاصيل:"
+    "whatsAppService": "نوع الخدمة:",
+    "whatsAppFacility": "نوع المنشأة:",
+    "whatsAppDetails": "التفاصيل:",
+    "whatsAppAttachments": "لديّ مخطط أو صور سأرسلها في هذه المحادثة."
   }
 }

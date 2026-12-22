@@ -3,7 +3,7 @@
   "Heading": "تواصل مع إيدا للتكييف في جدة",
   "SeoTitle": "تواصل معنا – رقم إيدا للتكييف في جدة وطلب عرض سعر",
   "Subtitle": "يسعدنا تواصلكم معنا لطلب عرض سعر أو حجز موعد صيانة أو أي استفسار.",
-  "Description": "تواصل مع شركة إيدا للتكييف والتبريد في جدة: الهاتف، الواتساب، البريد الإلكتروني، والعنوان – تقاطع شارع صاري مع طريق المدينة.",
+  "Description": "تواصل مع شركة إيدا للتكييف والتبريد في جدة: الهاتف، الواتساب، البريد الإلكتروني، والعنوان – مبنى الخزيم بلازا، تقاطع صاري مع طريق المدينة.",
   "Cards": {
     "Call": "اتصل بنا",
     "WhatsApp": "واتساب",
@@ -12,26 +12,55 @@
     "Address": "العنوان"
   },
   "Form": {
-    "Title": "أرسل لنا طلبك",
-    "Intro": "املأ النموذج وسيتواصل معك أحد مهندسينا في أقرب وقت.",
+    "Title": "كيف يمكننا مساعدتك؟",
+    "Intro": "سواء كنت تخطط لمشروع جديد أو تحتاج إلى صيانة نظام التكييف الحالي، يسعد فريقنا بدراسة طلبك وتقديم الحل المناسب.",
     // {0} = the visitor's name
     "Success": "شكرًا لك يا {0}، تم استلام طلبك بنجاح وسنتواصل معك قريبًا. للحالات العاجلة يمكنك الاتصال بنا مباشرة.",
     // {0} = the company's phone number (a link)
     "SendError": "عذرًا، تعذّر إرسال طلبك حاليًا بسبب خلل تقني. يرجى المحاولة مرة أخرى بعد قليل، أو التواصل معنا مباشرة على الرقم {0} أو عبر زر واتساب بالأسفل.",
     "PreviewNotice": "هذه نسخة عرض تجريبية من الموقع، لذلك لا يتم إرسال النموذج حاليًا وسيعمل بعد إطلاق الموقع رسميًا. يمكنك إرسال طلبك الآن عبر زر واتساب.",
     "Honeypot": "اترك هذا الحقل فارغًا",
-    "Name": "الاسم",
+    // The fields, in the order of the form
+    "Name": "الاسم الكامل",
     "Phone": "رقم الجوال",
-    "Email": "البريد الإلكتروني (اختياري)",
     "City": "المدينة",
     "CityPlaceholder": "جدة",
-    "Service": "الخدمة المطلوبة",
-    "ChooseService": "اختر الخدمة",
+    "Service": "نوع الخدمة المطلوبة",
+    "ChooseService": "اختر نوع الخدمة",
+    // The home page's "اطلب معاينة" button opens the form with this choice selected
+    "SiteSurvey": "معاينة الموقع",
     "OtherService": "أخرى",
+    "Facility": "نوع المنشأة",
+    "ChooseFacility": "اختر نوع المنشأة",
     "Message": "تفاصيل الطلب",
-    "MessagePlaceholder": "اكتب نوع المبنى، المساحة التقريبية، ونوع الخدمة المطلوبة...",
-    "Submit": "إرسال الطلب",
-    "SendWhatsApp": "إرسال عبر واتساب"
+    "MessagePlaceholder": "صف طلبك باختصار: المساحة التقريبية، وعدد الغرف أو الطوابق، وأي ملاحظات أخرى...",
+    "Attachments": "إرفاق مخطط أو صورة (اختياري)",
+    "ChooseFiles": "اختر الملفات",
+    "NoFiles": "لم يتم اختيار أي ملف",
+    // {0} = most files, {1} = most megabytes in total
+    "AttachmentsHint": "صور أو ملفات PDF أو مخططات AutoCAD (DWG)، بحد أقصى {0} ملفات وحجم إجمالي {1} ميجابايت.",
+    // Shown when the form comes back with an error: browsers do not keep chosen files
+    "Reattach": "يرجى اختيار الملفات مرة أخرى قبل الإرسال.",
+    "Email": "البريد الإلكتروني (اختياري)",
+    "Submit": "أرسل طلبك",
+    "SendWhatsApp": "تواصل عبر واتساب"
+  },
+  // Choices of the "نوع المنشأة" list (the order is in Models/ContactViewModel.cs → FacilityTypes)
+  "Facilities": {
+    "villa": "فيلا أو قصر",
+    "apartment": "شقة",
+    "residential-building": "عمارة أو برج أو مجمع سكني",
+    "office": "مكتب أو مبنى إداري",
+    "retail": "محل أو مركز تجاري",
+    "restaurant": "مطعم أو مقهى",
+    "hotel": "فندق أو منتجع",
+    "mosque": "مسجد",
+    "hall": "قاعة أو صالة رياضية",
+    "healthcare": "مستشفى أو منشأة صحية",
+    "education": "مدرسة أو منشأة تعليمية",
+    "industrial": "مصنع أو مستودع",
+    "government": "جهة حكومية",
+    "other": "أخرى"
   },
   "Validation": {
     "NameRequired": "يرجى إدخال الاسم",
@@ -40,12 +69,31 @@
     "PhoneInvalid": "يرجى إدخال رقم جوال صحيح",
     "EmailInvalid": "يرجى إدخال بريد إلكتروني صحيح",
     "EmailTooLong": "البريد الإلكتروني طويل جدًا",
+    "CityRequired": "يرجى إدخال المدينة",
     "CityTooLong": "اسم المدينة طويل جدًا",
-    "ServiceInvalid": "يرجى اختيار خدمة من القائمة",
+    "ServiceRequired": "يرجى اختيار نوع الخدمة المطلوبة",
+    "ServiceInvalid": "يرجى اختيار نوع الخدمة من القائمة",
+    "FacilityRequired": "يرجى اختيار نوع المنشأة",
+    "FacilityInvalid": "يرجى اختيار نوع المنشأة من القائمة",
     "MessageRequired": "يرجى كتابة تفاصيل الطلب",
-    "MessageLength": "يرجى كتابة 10 أحرف على الأقل"
+    "MessageLength": "يرجى كتابة 10 أحرف على الأقل",
+    // {0} = most files
+    "AttachmentsTooMany": "يمكنك إرفاق {0} ملفات كحد أقصى",
+    // {0} = most megabytes in total
+    "AttachmentsTooLarge": "يجب ألا يتجاوز الحجم الإجمالي للمرفقات {0} ميجابايت",
+    // {0} = the file's name
+    "AttachmentType": "الملف «{0}» غير مدعوم. يمكنك إرفاق الصور أو ملفات PDF أو مخططات DWG فقط"
   },
   "MapTitle": "موقع شركة إيدا على الخريطة",
+  // The office box beside the form, above the map
+  "Office": {
+    "Title": "موقع المكتب",
+    "HoursTitle": "ساعات العمل",
+    // One line per group of days, for example: { "Days": "السبت – الخميس", "Time": "8:00 ص – 5:00 م" }
+    // Leave the list empty to hide the working hours (waiting for the company's hours).
+    "Hours": [],
+    "Directions": "الاتجاهات عبر خرائط Google"
+  },
   "Why": {
     "Title": "لماذا تتواصل معنا؟",
     "Points": [

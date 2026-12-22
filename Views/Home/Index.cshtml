@@ -6,6 +6,8 @@
     var featured = CompanyData.Projects.Where(p => p.Featured).Take(6).ToList();
     var traneProjects = CompanyData.Projects.Where(p => p.Category == ProjectCategory.TraneMaintenance).ToList();
     var traneCities = traneProjects.Select(p => p.City).Distinct().Count();
+    // Icons of the TRANE section's four points (text: Home.License.Points): inspection, preventive maintenance, factory specs, facilities
+    var traneIcons = new[] { "bi-clipboard2-pulse", "bi-calendar2-check", "bi-clipboard2-check", "bi-buildings" };
 
     // The earlier hero banner (eda-hero) and the stats bar under it are hidden, not deleted: true shows them again.
     // The page's one H1 follows: in the earlier hero when it shows, else the brand name in the banner below.
@@ -53,7 +55,7 @@
                 <p class="eda-bh-slogan">@T["Home.BrandHero.Slogan"] <span>@T["Home.BrandHero.SloganAccent"]</span></p>
                 <p class="eda-bh-lead"><span>@T["Home.BrandHero.Lead"]</span> <span>@T["Home.BrandHero.Lead2"]</span></p>
                 <div class="eda-bh-actions">
-                    <a class="btn btn-success btn-lg" asp-controller="Home" asp-action="Contact">@T["Home.BrandHero.Inspection"] <i class="bi bi-chevron-left eda-flip-ltr" aria-hidden="true"></i></a>
+                    <a class="btn btn-success btn-lg" asp-controller="Home" asp-action="Contact" asp-route-service="@ContactViewModel.SiteSurvey" asp-fragment="request">@T["Home.BrandHero.Inspection"] <i class="bi bi-chevron-left eda-flip-ltr" aria-hidden="true"></i></a>
                     <a class="btn btn-outline-light btn-lg" asp-controller="Home" asp-action="Services">@T["Home.BrandHero.Services"] <i class="bi bi-chevron-left eda-flip-ltr" aria-hidden="true"></i></a>
                 </div>
             </div>
@@ -124,7 +126,7 @@
                 <h1>@T["Home.Hero.Title"]<br /><span>@T["Home.Hero.TitleAccent"]</span></h1>
                 <p class="lead">@T["Home.Hero.Lead"]</p>
                 <div class="d-flex flex-wrap gap-3 mt-4">
-                    <a class="btn btn-success btn-lg" asp-controller="Home" asp-action="Contact"><i class="bi bi-send"></i> @T["Shared.Actions.RequestQuote"]</a>
+                    <a class="btn btn-success btn-lg" asp-controller="Home" asp-action="Contact" asp-fragment="request"><i class="bi bi-send"></i> @T["Shared.Actions.RequestQuote"]</a>
                     <a class="btn btn-outline-light btn-lg" asp-controller="Projects" asp-action="Index"><i class="bi bi-grid"></i> @T["Home.Hero.ViewWork"]</a>
                 </div>
             </div>
@@ -145,37 +147,30 @@
 </section>
 }
 
-<!-- ===== TRANE license ===== -->
+@*
+    ===== TRANE license =====
+    The site's one TRANE section (the green "TRANE band" further down was merged into it at the client's request).
+    Wording follows the client's review: TRANE named in the heading and once in the text, no warranty claim.
+    The four points are Home.License.Points in Home.json, in the order of the icons below.
+*@
 <section class="eda-tl" id="trane-license" aria-labelledby="tl-title">
     <div class="container">
         <div class="row g-5 align-items-center">
             <div class="col-lg-6 eda-tl-copy">
                 <span class="eda-tl-pill"><span class="eda-tl-pulse" aria-hidden="true"></span> @T["Home.License.Pill"]</span>
-                <h2 id="tl-title">@T.Html("Home.License.Title", Html.Raw("<span class=\"eda-tl-brand\" dir=\"ltr\">TRANE</span>"))<br />@T["Home.License.TitleLine2"]</h2>
+                <h2 id="tl-title">@T.Html("Home.License.Title", Html.Raw("<span class=\"eda-tl-brand\" dir=\"ltr\">TRANE</span>"))</h2>
                 <p class="eda-tl-lead">@T["Home.License.Lead"]</p>
 
                 <ul class="eda-tl-features">
-                    <li>
-                        <i class="bi bi-shield-check" aria-hidden="true"></i>
-                        <div><h3>@T["Home.License.Warranty.Title"]</h3><p>@T["Home.License.Warranty.Text"]</p></div>
-                    </li>
-                    <li>
-                        <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
-                        <div><h3>@T["Home.License.Specs.Title"]</h3><p>@T["Home.License.Specs.Text"]</p></div>
-                    </li>
-                    <li>
-                        <i class="bi bi-person-gear" aria-hidden="true"></i>
-                        <div><h3>@T["Home.License.Technicians.Title"]</h3><p>@T["Home.License.Technicians.Text"]</p></div>
-                    </li>
-                    <li>
-                        <i class="bi bi-buildings" aria-hidden="true"></i>
-                        <div><h3>@T["Home.License.Brands.Title"]</h3><p>@T["Home.License.Brands.Text"]</p></div>
-                    </li>
+                    @foreach (var (point, icon) in Translations.List("Home.License.Points").Zip(traneIcons))
+                    {
+                        <li><i class="bi @icon" aria-hidden="true"></i><span>@point</span></li>
+                    }
                 </ul>
 
                 <div class="d-flex flex-wrap align-items-center gap-3 gap-sm-4 mt-4">
-                    <a class="btn btn-success btn-lg" asp-controller="Home" asp-action="Contact"><i class="bi bi-tools"></i> @T["Home.License.Cta"]</a>
-                    <a class="eda-tl-link" asp-controller="Projects" asp-action="Index" asp-route-category="@CompanyData.CategorySlug(ProjectCategory.TraneMaintenance)">@T["Home.License.ProjectsLink", traneProjects.Count] <i class="bi bi-arrow-left eda-flip-ltr"></i></a>
+                    <a class="btn btn-success btn-lg" asp-controller="Home" asp-action="Contact" asp-route-service="maintenance-contracts" asp-fragment="request"><i class="bi bi-tools"></i> @T["Home.License.Cta"]</a>
+                    <a class="eda-tl-link" asp-controller="Projects" asp-action="Index" asp-route-category="@CompanyData.CategorySlug(ProjectCategory.TraneMaintenance)">@T["Home.License.ProjectsLink"] <i class="bi bi-arrow-left eda-flip-ltr"></i></a>
                 </div>
             </div>
 
@@ -193,7 +188,7 @@
                         <div class="eda-tl-card-foot">
                             <div><strong data-eda-count="@traneProjects.Count">@traneProjects.Count</strong><span>@T["Home.License.Card.Projects"]</span></div>
                             <div><strong data-eda-count="@traneCities">@traneCities</strong><span>@T["Home.License.Card.Cities"]</span></div>
-                            <div><strong><i class="bi bi-shield-fill-check"></i></strong><span>@T["Home.License.Card.Warranty"]</span></div>
+                            <div><strong><i class="bi bi-clipboard2-check-fill"></i></strong><span>@T["Home.License.Card.Specs"]</span></div>
                         </div>
                         <span class="eda-tl-shine" aria-hidden="true"></span>
                     </div>
@@ -201,15 +196,26 @@
                     <div class="eda-tl-seal" aria-hidden="true">
                         <svg viewBox="0 0 120 120">
                             <defs><path id="tlSealPath" d="M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0" /></defs>
-                            <text><textPath href="#tlSealPath" textLength="289" lengthAdjust="spacing">AUTHORIZED SERVICE • TRANE LICENSED • </textPath></text>
+                            <text><textPath href="#tlSealPath" textLength="289" lengthAdjust="spacing">LICENSED SERVICE PARTNER • EDA JEDDAH •&#160;</textPath></text>
                         </svg>
                         <i class="bi bi-award-fill"></i>
                     </div>
+
+                    @if (!string.IsNullOrEmpty(CompanyData.TraneCertificateImage))
+                    {
+                        <a class="eda-tl-cert" href="@Url.Content("~" + CompanyData.TraneCertificateImage)" data-eda-lightbox data-caption="@T["Home.License.CertificateCaption"]">
+                            <i class="bi bi-file-earmark-check" aria-hidden="true"></i> @T["Home.License.Certificate"]
+                        </a>
+                    }
                 </div>
             </div>
         </div>
     </div>
 </section>
+@if (!string.IsNullOrEmpty(CompanyData.TraneCertificateImage))
+{
+    <partial name="_Lightbox" />
+}
 
 <!-- ===== About ===== -->
 <section class="eda-section">
@@ -311,23 +317,7 @@
             }
         </div>
         <div class="text-center mt-5">
-            <a class="btn btn-primary btn-lg" asp-controller="Projects" asp-action="Index">@T["Shared.Actions.AllProjectsCount", CompanyData.Projects.Count] <i class="bi bi-arrow-left eda-flip-ltr"></i></a>
-        </div>
-    </div>
-</section>
-
-<!-- ===== TRANE band ===== -->
-<section class="eda-trane">
-    <div class="container">
-        <div class="row g-4 align-items-center">
-            <div class="col-lg-8">
-                <span class="eda-eyebrow eda-eyebrow-light">@T["Home.TraneBand.Eyebrow"]</span>
-                <h2>@T["Home.TraneBand.Title"]</h2>
-                <p class="mb-0">@T["Home.TraneBand.Text"]</p>
-            </div>
-            <div class="col-lg-4 text-lg-end">
-                <a class="btn btn-light btn-lg" asp-controller="Projects" asp-action="Index" asp-route-category="@CompanyData.CategorySlug(ProjectCategory.TraneMaintenance)">@T["Home.TraneBand.Cta"] <i class="bi bi-arrow-left eda-flip-ltr"></i></a>
-            </div>
+            <a class="btn btn-primary btn-lg" asp-controller="Projects" asp-action="Index">@T["Shared.Actions.AllProjects"] <i class="bi bi-arrow-left eda-flip-ltr"></i></a>
         </div>
     </div>
 </section>

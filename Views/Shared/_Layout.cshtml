@@ -165,7 +165,7 @@
                         <li class="nav-item"><a class="nav-link @NavActive("Projects")" asp-controller="Projects" asp-action="Index">@T["Shared.Nav.Projects"]</a></li>
                         <li class="nav-item"><a class="nav-link @NavActive("Home", "Contact")" asp-controller="Home" asp-action="Contact">@T["Shared.Nav.Contact"]</a></li>
                     </ul>
-                    <a class="btn btn-success eda-nav-cta" asp-controller="Home" asp-action="Contact">
+                    <a class="btn btn-success eda-nav-cta" asp-controller="Home" asp-action="Contact" asp-fragment="request">
                         <i class="bi bi-chat-dots"></i> @T["Shared.Actions.RequestQuote"]
                     </a>
                 </div>

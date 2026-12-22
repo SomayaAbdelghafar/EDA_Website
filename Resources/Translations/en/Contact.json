@@ -3,7 +3,7 @@
   "Heading": "Contact EDA Air Conditioning in Jeddah",
   "SeoTitle": "Contact Us – EDA Air Conditioning Jeddah: Phone & Quote",
   "Subtitle": "We're happy to hear from you, whether you need a quote, a maintenance appointment or have any question.",
-  "Description": "Contact EDA Air Conditioning & Refrigeration in Jeddah: phone, WhatsApp, email and address – the intersection of Sari Street and Madinah Road.",
+  "Description": "Contact EDA Air Conditioning & Refrigeration in Jeddah: phone, WhatsApp, email and address – Al Khuzaim Plaza, Sari Street and Madinah Road intersection.",
   "Cards": {
     "Call": "Call Us",
     "WhatsApp": "WhatsApp",
@@ -12,26 +12,55 @@
     "Address": "Address"
   },
   "Form": {
-    "Title": "Send Us Your Request",
-    "Intro": "Fill in the form and one of our engineers will contact you as soon as possible.",
+    "Title": "How Can We Help You?",
+    "Intro": "Whether you are planning a new project or need maintenance for your current air conditioning system, our team will be glad to study your request and offer the right solution.",
     // {0} = the visitor's name
     "Success": "Thank you, {0}. We have received your request and will contact you soon. For urgent matters, you can call us directly.",
     // {0} = the company's phone number (a link)
     "SendError": "Sorry, we couldn't send your request right now due to a technical problem. Please try again shortly, or contact us directly at {0} or with the WhatsApp button below.",
     "PreviewNotice": "This is a preview copy of the website, so the form isn't sent yet; it will work once the site officially launches. You can send your request now with the WhatsApp button.",
     "Honeypot": "Leave this field empty",
-    "Name": "Name",
+    // The fields, in the order of the form
+    "Name": "Full name",
     "Phone": "Mobile number",
-    "Email": "Email (optional)",
     "City": "City",
     "CityPlaceholder": "Jeddah",
-    "Service": "Service needed",
-    "ChooseService": "Choose a service",
+    "Service": "Type of service",
+    "ChooseService": "Choose the type of service",
+    // The home page's "Request a Site Visit" button opens the form with this choice selected
+    "SiteSurvey": "Site visit",
     "OtherService": "Other",
+    "Facility": "Building type",
+    "ChooseFacility": "Choose the building type",
     "Message": "Request details",
-    "MessagePlaceholder": "Tell us the building type, approximate area and the service you need...",
-    "Submit": "Send Request",
-    "SendWhatsApp": "Send via WhatsApp"
+    "MessagePlaceholder": "Briefly describe your request: the approximate area, the number of rooms or floors, and any other notes...",
+    "Attachments": "Attach a plan or photo (optional)",
+    "ChooseFiles": "Choose files",
+    "NoFiles": "No file chosen",
+    // {0} = most files, {1} = most megabytes in total
+    "AttachmentsHint": "Photos, PDF files or AutoCAD drawings (DWG), up to {0} files and {1} MB in total.",
+    // Shown when the form comes back with an error: browsers do not keep chosen files
+    "Reattach": "Please choose your files again before sending.",
+    "Email": "Email (optional)",
+    "Submit": "Send Your Request",
+    "SendWhatsApp": "Contact Us on WhatsApp"
+  },
+  // Choices of the "Building type" list (the order is in Models/ContactViewModel.cs → FacilityTypes)
+  "Facilities": {
+    "villa": "Villa or palace",
+    "apartment": "Apartment",
+    "residential-building": "Residential building, tower or compound",
+    "office": "Office or administrative building",
+    "retail": "Shop or shopping mall",
+    "restaurant": "Restaurant or café",
+    "hotel": "Hotel or resort",
+    "mosque": "Mosque",
+    "hall": "Hall or gym",
+    "healthcare": "Hospital or healthcare facility",
+    "education": "School or educational facility",
+    "industrial": "Factory or warehouse",
+    "government": "Government building",
+    "other": "Other"
   },
   "Validation": {
     "NameRequired": "Please enter your name",
@@ -40,12 +69,31 @@
     "PhoneInvalid": "Please enter a valid mobile number",
     "EmailInvalid": "Please enter a valid email address",
     "EmailTooLong": "The email address is too long",
+    "CityRequired": "Please enter your city",
     "CityTooLong": "The city name is too long",
-    "ServiceInvalid": "Please choose a service from the list",
+    "ServiceRequired": "Please choose the type of service",
+    "ServiceInvalid": "Please choose the type of service from the list",
+    "FacilityRequired": "Please choose the building type",
+    "FacilityInvalid": "Please choose the building type from the list",
     "MessageRequired": "Please describe your request",
-    "MessageLength": "Please write at least 10 characters"
+    "MessageLength": "Please write at least 10 characters",
+    // {0} = most files
+    "AttachmentsTooMany": "You can attach up to {0} files",
+    // {0} = most megabytes in total
+    "AttachmentsTooLarge": "The attachments must not exceed {0} MB in total",
+    // {0} = the file's name
+    "AttachmentType": "The file “{0}” is not supported. You can attach photos, PDF files or DWG drawings only"
   },
   "MapTitle": "EDA's location on the map",
+  // The office box beside the form, above the map
+  "Office": {
+    "Title": "Office Location",
+    "HoursTitle": "Working Hours",
+    // One line per group of days, for example: { "Days": "Saturday – Thursday", "Time": "8:00 AM – 5:00 PM" }
+    // Leave the list empty to hide the working hours (waiting for the company's hours).
+    "Hours": [],
+    "Directions": "Directions on Google Maps"
+  },
   "Why": {
     "Title": "Why Contact Us?",
     "Points": [

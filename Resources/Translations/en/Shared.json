@@ -20,9 +20,8 @@
   "Actions": {
     "RequestQuote": "Request a Quote",
     "CallNow": "Call Now",
-    "Details": "Details",
-    "AllProjects": "All Projects",
-    "AllProjectsCount": "All Projects ({0})"
+    "Details": "Explore the Service",
+    "AllProjects": "Browse All Projects"
   },
   "Footer": {
     "About": "We provide the best air conditioning and refrigeration technology to clients throughout Saudi Arabia: design, supply, installation, operation and maintenance.",
@@ -68,7 +67,9 @@
     "whatsAppName": "Name:",
     "whatsAppPhone": "Mobile:",
     "whatsAppCity": "City:",
-    "whatsAppService": "Service:",
-    "whatsAppDetails": "Details:"
+    "whatsAppService": "Type of service:",
+    "whatsAppFacility": "Building type:",
+    "whatsAppDetails": "Details:",
+    "whatsAppAttachments": "I have a plan or photos that I will send in this chat."
   }
 }
